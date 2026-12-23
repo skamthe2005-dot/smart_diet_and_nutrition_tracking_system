@@ -1,53 +1,53 @@
 
 def daily_requirement(profile):
-    age=profile.age
-    height=profile.height
-    weight=profile.weight
-    activity=profile.activity_level
-    gender=profile.gender
-    goal=profile.fitness_goal
 
-    if gender=="male":
-        bmr=(10*weight)+(6.2*height)-(5*age)+5
+    weight = float(profile.weight)
+    height = float(profile.height)
+    age = int(profile.age)
+    gender = profile.gender.lower()
+    activity_level = profile.activity_level.lower()
 
-    elif gender=="female":
-        bmr=(10*weight)+(6.2*height)-(5*age)+161
+    # Calculate BMR
+    if gender == "male":
+        bmr = (10 * weight) + (6.25 * height) - (5 * age) + 5
+
+    elif gender == "female":
+        bmr = (10 * weight) + (6.25 * height) - (5 * age) - 161
 
     else:
-        bmr = (10 * weight) + (6.25 * height) - (5 * age) - 78
+        raise ValueError("Invalid gender")
 
-    activity_factor={
-        "sedentary":1.2,
-        "light":1.375,
-        "moderate":1.55,
-        "active":1.275
+    # Calculate TDEE
+    activity = {
+        "sedentary": 1.2,
+        "lightly_active": 1.375,
+        "moderately_active": 1.55,
+        "very_active": 1.725,
+        "extra_active": 1.9,
+        "sedementary": 1.2,
+        "light": 1.375,
+        "moderate": 1.55,
+        "active": 1.725,
     }
 
-    activity_factor=activity_factor[activity]
+    multiplier = activity.get(activity_level)
 
-    tdee=bmr*activity_factor
+    if multiplier is None:
+        raise ValueError("Invalid activity level")
 
-    if goal=="weight gain":
-        calories_target=tdee+300
+    tdee = bmr * multiplier
 
-    elif goal=="weight loss":
-        calories_target=tdee-300
+    # Default calorie target
+    calories_target = tdee
 
-    else:
-        calories_target=tdee
+    # Protein target: 1.6 grams per kg of body weight
+    protein_target = weight * 1.6
 
-    if goal == "maintenance":
-        protein_factor = 1.2
-    else:
-        protein_factor = 1.6
-
-    protein_target = weight * protein_factor
-
-    # Return calculated values
     return {
-        "bmr": round(bmr),
-        "tdee": round(tdee),
-        "calories_target": round(calories_target),
-        "protein_target": round(protein_target)
+        "bmr": round(bmr, 2),
+        "tdee": round(tdee, 2),
+        "calories_target": round(calories_target, 2),
+        "protein_target": round(protein_target, 2)
     }
+
 

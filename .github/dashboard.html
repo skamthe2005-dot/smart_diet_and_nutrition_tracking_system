@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <h1>Welcome {{profile.user}}</h1>
+    <h2>Your daily nutrition requirement</h2>
+    <div>
+        <h3>basal metabolic rate (bmr)</h3>
+        <p>{{bmr}}kcal</p>
+    </div>
+    <div>
+        <h3>Daily calories requorement</h3>
+        <p>{{calorie_target}} kcal</p>
+    </div>
+
+    <div>
+        <h3>total daily energy expinditure</h3>
+        <p>{{protein_target}} grams</p>
+
+    </div>
+    <a href="{% url "add-food" %}">
+    <button type="submit">add food</button>
+    </a>
+
+    <h2>Today's Nutrition</h2>
+
+<p>Calories: {{ totals.calories|floatformat:2 }} kcal</p>
+
+<p>Protein: {{ totals.protein|floatformat:2 }} g</p>
+
+<p>Carbohydrates: {{ totals.carbohydrates|floatformat:2 }} g</p>
+
+<p>Fats: {{ totals.fats|floatformat:2 }} g</p>
+
+<p>Fiber: {{ totals.fiber|floatformat:2 }} g</p>
+    
+
+</body>
+</html>

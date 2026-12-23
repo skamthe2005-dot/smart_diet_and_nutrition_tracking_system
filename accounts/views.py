@@ -1,183 +1,620 @@
-from django.shortcuts import render,redirect
-from django.contrib.auth.models import User
-from django.contrib.auth import authenticate,login as auth_login
+from django.shortcuts import render, redirect
+from django.contrib.auth import authenticate, login as auth_login
+from django.contrib.auth import get_user_model
+from django.contrib.auth.hashers import check_password, make_password
 from .models import userprofile
-from django.http import HttpResponse
 from django.utils.text import slugify
 import secrets
+from django.contrib.auth import login as auth_login
 from django.core.mail import send_mail
+from django.core.cache import cache
 from datetime import timedelta
 from django.utils import timezone
 from accounts.calculations import daily_requirement
 from django.contrib.auth.decorators import login_required
+from nutrition.models import MealEntry
+from django.conf import settings
+from django.core import signing
+from django.urls import reverse
+from django.contrib.auth import logout
+from django.core.exceptions import ValidationError
+from django.contrib import messages
+from smtplib import SMTPException
+import hashlib
+import time
+from .forms import (
+    EmailOTPRequestForm,
+    EmailOTPVerifyForm,
+    EmailSignupForm,
+    UserProfileForm,
+)
+from .models import userprofile
+
+
+import secrets
+
+from django.core.mail import send_mail
+from django.contrib.auth.models import User
+from django.contrib import messages
+from django.shortcuts import render, redirect
+from django.contrib.auth.hashers import make_password
+from django.utils import timezone
+from datetime import timedelta
+
+from .models import EmailOTP
+
+
+User = get_user_model()
+OTP_TTL_SECONDS = 10 * 60
+OTP_RESEND_SECONDS = 60
+OTP_MAX_ATTEMPTS = 5
+
+
+def _username_for_email(email):
+    username_max_length = User._meta.get_field("username").max_length
+    username_base = (slugify(email.partition("@")[0]) or "user")[
+        :username_max_length
+    ]
+    username = username_base
+    suffix = 1
+    while User.objects.filter(username=username).exists():
+        suffix_text = str(suffix)
+        username = (
+            f"{username_base[:username_max_length - len(suffix_text)]}"
+            f"{suffix_text}"
+        )
+        suffix += 1
+    return username
+
+
+def _clear_email_otp(session):
+    for key in (
+        "email_otp_email",
+        "email_otp_hash",
+        "email_otp_expires_at",
+        "email_otp_attempts",
+    ):
+        session.pop(key, None)
+
+def logout_view(request):
+    if request.method == "POST":
+        logout(request)
+        return redirect('signin')
+
+    return redirect('dashboard')
+
+@login_required
+def after_login(request):
+
+    profile = userprofile.objects.filter(
+        user=request.user
+    ).first()
+
+    if profile is None:
+        return redirect("complete_profile")
+
+    required_fields = [
+        profile.age,
+        profile.gender,
+        profile.height,
+        profile.weight,
+        profile.activity_level,
+        profile.fitness_goal,
+    ]
+
+    if any(value is None or value == "" for value in required_fields):
+        return redirect("complete_profile")
+
+    return redirect("dashboard")
+
+
+
+@login_required
+def complete_profile(request):
+
+    profile = userprofile.objects.filter(
+        user=request.user
+    ).first()
+
+    if profile and profile.age and profile.gender:
+        return redirect("dashboard")
+
+    if request.method == "POST":
+
+        form = UserProfileForm(
+            request.POST,
+            instance=profile,
+            user=request.user,
+        )
+
+        if form.is_valid():
+
+            # Save personal information
+            profile = form.save(commit=False)
+            profile.user = request.user
+            profile.save()
+
+            password = form.cleaned_data.get("password")
+            if password:
+                request.user.set_password(password)
+                request.user.save()
+                from django.contrib.auth import update_session_auth_hash
+                update_session_auth_hash(request, request.user)
+
+            return redirect("dashboard")
+
+    else:
+        form = UserProfileForm(instance=profile, user=request.user)
+
+    return render(
+        request,
+        "complete_profile.html",
+        {"form": form}
+    )
+
+
+
+def forgot_password(request):
+    return render(request,"forgot_password.html")
+
+
+def about(request):
+    return render(request,"about.html")
+
+
+from django.utils import timezone
+from .models import userprofile
+from nutrition.models import MealEntry
+
+@login_required
+def dashboard(request):
+
+    # 1. Get logged-in user's profile
+    profile = userprofile.objects.get(user=request.user)
+
+    # 2. Calculate daily requirements
+    requirements = daily_requirement(profile)
+
+    bmr = float(requirements["bmr"])
+    tdee = float(requirements["tdee"])
+    calorie_target = float(requirements["calories_target"])
+    protein_target = float(requirements["protein_target"])
+
+    # 3. Get today's meal entries
+    today = timezone.localdate()
+
+    meal_entries = MealEntry.objects.filter(
+        user=request.user,
+        date=today
+    ).select_related("food")
+
+    # 4. Initialize nutrition totals
+    total_calories = 0
+    total_protein = 0
+    total_carbs = 0
+    total_fats = 0
+    total_fiber = 0
+
+    # 5. Calculate nutrition for each meal
+    for entry in meal_entries:
+
+        food = entry.food
+        quantity = float(entry.quantity)
+
+        if entry.unit == "grams":
+
+            multiplier = quantity / 100
+
+            total_calories += float(food.calories_per_100g or 0) * multiplier
+            total_protein += float(food.protein_per_100g or 0) * multiplier
+            total_carbs += float(food.carbs_per_100g or 0) * multiplier
+            total_fats += float(food.fats_per_100g or 0) * multiplier
+            total_fiber += float(food.fiber_per_100g or 0) * multiplier
+
+        elif entry.unit == "piece":
+
+            total_calories += float(food.calories_per_piece or 0) * quantity
+            total_protein += float(food.protein_per_piece or 0) * quantity
+            total_carbs += float(food.carbs_per_piece or 0) * quantity
+            total_fats += float(food.fats_per_piece or 0) * quantity
+            total_fiber += float(food.fiber_per_piece or 0) * quantity
+
+    # 6. Round nutrition totals
+    total_calories = round(total_calories, 2)
+    total_protein = round(total_protein, 2)
+    total_carbs = round(total_carbs, 2)
+    total_fats = round(total_fats, 2)
+    total_fiber = round(total_fiber, 2)
+
+    # 7. Calculate remaining calories and protein
+    remaining_calories = round(
+        max(0, calorie_target - total_calories), 2
+    )
+
+    remaining_protein = round(
+        max(0, protein_target - total_protein), 2
+    )
+
+    # 8. Calculate progress percentages
+    calorie_progress = min(
+        100,
+        round((total_calories / calorie_target) * 100, 2)
+    ) if calorie_target > 0 else 0
+
+    protein_progress = min(
+        100,
+        round((total_protein / protein_target) * 100, 2)
+    ) if protein_target > 0 else 0
+
+    # 9. Send data to dashboard template
+    context = {
+        "profile": profile,
+
+        "bmr": bmr,
+        "tdee": tdee,
+
+        "calorie_target": calorie_target,
+        "protein_target": protein_target,
+
+        "total_calories": total_calories,
+        "total_protein": total_protein,
+        "total_carbs": total_carbs,
+        "total_fats": total_fats,
+        "total_fiber": total_fiber,
+
+        "remaining_calories": remaining_calories,
+        "remaining_protein": remaining_protein,
+
+        "calorie_progress": calorie_progress,
+        "protein_progress": protein_progress,
+
+        "meal_entries": meal_entries,
+    }
+    return render(request, "dashboard.html", context)
+
+def update_profile(request):
+    return render(request,"update_profile.html")
 
 
 def home(request):
     return render(request,"home.html")
 
+
+def email_otp(request):
+    form = EmailOTPRequestForm(
+        request.POST if request.method == "POST" else None
+    )
+    error = None
+
+    if request.method == "POST" and form.is_valid():
+        email = form.cleaned_data["email"]
+        cache_key = "email-otp-send:" + hashlib.sha256(
+            email.encode("utf-8")
+        ).hexdigest()
+
+        if not cache.add(cache_key, True, timeout=OTP_RESEND_SECONDS):
+            error = "Please wait a minute before requesting another code."
+        else:
+            code = f"{secrets.randbelow(1_000_000):06d}"
+            try:
+                send_mail(
+                    "Your NutriTrack verification code",
+                    (
+                        f"Your NutriTrack verification code is {code}. "
+                        "It expires in 10 minutes."
+                    ),
+                    settings.DEFAULT_FROM_EMAIL,
+                    [email],
+                    fail_silently=False,
+                )
+            except (OSError, SMTPException):
+                cache.delete(cache_key)
+                error = (
+                    "We couldn't send your verification code. "
+                    "Please try again later."
+                )
+            else:
+                request.session["email_otp_email"] = email
+                request.session["email_otp_hash"] = make_password(code)
+                request.session["email_otp_expires_at"] = (
+                    time.time() + OTP_TTL_SECONDS
+                )
+                request.session["email_otp_attempts"] = 0
+                return redirect("verify_email_otp")
+
+    return render(request, "email_otp.html", {
+        "form": form,
+        "error": error,
+    })
+
+
+def verify_email_otp(request):
+    email = request.session.get("email_otp_email")
+    if not email:
+        return redirect("email_otp")
+
+    form = EmailOTPVerifyForm(
+        request.POST if request.method == "POST" else None
+    )
+    error = None
+
+    if request.method == "POST" and form.is_valid():
+        expires_at = request.session.get("email_otp_expires_at", 0)
+        if time.time() >= expires_at:
+            _clear_email_otp(request.session)
+            error = "This code has expired. Request a new one."
+        elif request.session.get("email_otp_attempts", 0) >= OTP_MAX_ATTEMPTS:
+            _clear_email_otp(request.session)
+            error = "Too many incorrect attempts. Request a new code."
+        elif check_password(
+            form.cleaned_data["code"],
+            request.session.get("email_otp_hash", ""),
+        ):
+            _clear_email_otp(request.session)
+            matching_users = User.objects.filter(email__iexact=email)
+            if matching_users.count() > 1:
+                error = (
+                    "We couldn't sign you in with this email. "
+                    "Please contact support."
+                )
+            else:
+                user = matching_users.first()
+                if user is None:
+                    user = User.objects.create_user(
+                        username=_username_for_email(email),
+                        email=email,
+                    )
+                auth_login(
+                    request,
+                    user,
+                    backend="django.contrib.auth.backends.ModelBackend",
+                )
+                return redirect("after_login")
+        else:
+            attempts = request.session.get("email_otp_attempts", 0) + 1
+            request.session["email_otp_attempts"] = attempts
+            if attempts >= OTP_MAX_ATTEMPTS:
+                _clear_email_otp(request.session)
+                error = "Too many incorrect attempts. Request a new code."
+            else:
+                error = "That code is incorrect. Please try again."
+
+    return render(request, "email_otp.html", {
+        "email": email,
+        "form": form,
+        "error": error,
+    })
+
+
 def signin(request):
-    if request.method=='POST':
-        email=request.POST.get("email")
-        password=request.POST.get("password")
-        age=request.POST.get("age")
-        gender=request.POST.get("gender")
-        height=request.POST.get("height")
-        activity_level=request.POST.get("activity_level")
-        weight=request.POST.get("weight")
-        fitness_goal=request.POST.get("fitness_goal")
+    form = EmailSignupForm(
+        request.POST if request.method == "POST" else None
+    )
+    if request.method == "POST" and form.is_valid():
+        email = form.cleaned_data["email"]
+        user = User.objects.create_user(
+            username=_username_for_email(email),
+            email=email,
+            password=form.cleaned_data["password"],
+        )
+        auth_login(
+            request,
+            user,
+            backend="django.contrib.auth.backends.ModelBackend",
+        )
+        return redirect("after_login")
 
-        username=slugify(email.split("@")[0])
+    return render(request, "signin.html", {"form": form})
 
-        if User.objects.filter(email=email).exists():
-            return HttpResponse("user already exist")
 
-        user=User.objects.create_user(
+
+def login_view(request):
+    if request.method == "POST":
+        email = (request.POST.get("email") or "").strip()
+        password = request.POST.get("password") or ""
+        matching_users = User.objects.filter(email__iexact=email)
+
+        if matching_users.count() == 1:
+            account = matching_users.first()
+            user = authenticate(
+                request,
+                username=account.username,
+                password=password,
+            )
+            if user is not None:
+                auth_login(request, user)
+                return redirect("after_login")
+
+        return render(request, "login.html", {
+            "error": "Invalid email or password.",
+            "email": email,
+        })
+
+    return render(request, "login.html")
+
+
+def send_otp(request):
+
+    if request.method == "POST":
+
+        email = request.POST.get("email", "").strip().lower()
+
+        # Validate email
+        if not email:
+            messages.error(request, "Please enter your email.")
+            return redirect("signup")
+
+        # Check whether email already exists
+        if User.objects.filter(email__iexact=email).exists():
+            messages.error(request, "Email already registered.")
+            return redirect("signup")
+
+        # Check resend cooldown
+        existing_otp = EmailOTP.objects.filter(email=email).first()
+
+        if existing_otp:
+            elapsed = timezone.now() - existing_otp.created_at
+
+            if elapsed < timedelta(seconds=60):
+                messages.error(
+                    request,
+                    "Please wait 60 seconds before requesting another OTP."
+                )
+                return redirect("signup")
+
+        # Generate 6 digit OTP
+        otp = str(secrets.randbelow(900000) + 100000)
+
+        # Hash OTP
+        otp_hash = make_password(otp)
+
+        # Save OTP in database
+        EmailOTP.objects.update_or_create(
+            email=email,
+            defaults={
+                "otp_hash": otp_hash,
+                "created_at": timezone.now(),
+                "attempts": 0
+            }
+        )
+
+        # Send OTP through Gmail
+        try:
+
+            send_mail(
+                subject="NutriTrack - Email Verification OTP",
+
+                message=f"""
+Hello!
+
+Your NutriTrack verification OTP is: {otp}
+
+This OTP is valid for 5 minutes.
+
+Please do not share this OTP with anyone.
+
+Regards,
+NutriTrack Team
+                """,
+
+                from_email=None,
+
+                recipient_list=[email],
+
+                fail_silently=False
+            )
+
+            request.session["verify_email"] = email
+
+            messages.success(
+                request,
+                "OTP sent successfully. Check your email."
+            )
+
+            return redirect("verify_otp")
+
+        except Exception as e:
+
+            EmailOTP.objects.filter(email=email).delete()
+
+            messages.error(
+                request,
+                "Unable to send OTP. Please try again."
+            )
+
+            print("Email error:", e)
+
+            return redirect("signup")
+
+    return redirect("signup")
+
+
+def verify_otp(request):
+
+    email = request.session.get("verify_email")
+
+    if not email:
+        return redirect("signup")
+
+    if request.method == "POST":
+
+        entered_otp = request.POST.get("otp", "").strip()
+
+        try:
+            otp_obj = EmailOTP.objects.get(email=email)
+
+        except EmailOTP.DoesNotExist:
+            messages.error(request, "Please request a new OTP.")
+            return redirect("signup")
+
+        if otp_obj.is_expired():
+            otp_obj.delete()
+            messages.error(request, "OTP expired.")
+            return redirect("signup")
+
+        if otp_obj.attempts >= 5:
+            otp_obj.delete()
+            messages.error(request, "Too many incorrect attempts.")
+            return redirect("signup")
+
+        otp_obj.attempts += 1
+        otp_obj.save()
+
+        if check_password(entered_otp, otp_obj.otp_hash):
+
+            otp_obj.delete()
+
+            request.session["email_verified"] = email
+            request.session.pop("verify_email", None)
+
+            return redirect("complete_signup")
+
+        messages.error(request, "Invalid OTP.")
+
+    return render(request, "verify_otp.html")
+
+def complete_signup(request):
+
+    email = request.session.get("email_verified")
+
+    if not email:
+        messages.error(request, "Please verify your email first.")
+        return redirect("signup")
+
+    if request.method == "POST":
+
+        username = request.POST.get("username", "").strip()
+        password = request.POST.get("password", "")
+        confirm_password = request.POST.get("confirm_password", "")
+
+        if not username or not password:
+            messages.error(request, "All fields are required.")
+            return redirect("complete_signup")
+
+        if password != confirm_password:
+            messages.error(request, "Passwords do not match.")
+            return redirect("complete_signup")
+
+        if User.objects.filter(email__iexact=email).exists():
+            messages.error(request, "Account already exists.")
+            return redirect("login")
+
+        if User.objects.filter(username=username).exists():
+            messages.error(request, "Username already exists.")
+            return redirect("complete_signup")
+
+        user = User.objects.create_user(
             username=username,
             email=email,
             password=password
         )
 
-        userprofile.objects.create(
-            user=user,
-            age=age,
-            weight=weight,
-            height=height,
-            fitness_goal=fitness_goal,
-            activity_level=activity_level,
-            gender=gender
-        )
-        return redirect("login")   
-    return render(request,"signin.html")
+        request.session.pop("email_verified", None)
 
+        login(request, user)
 
+        messages.success(request, "Account created successfully!")
 
-def login_view(request):
+        return redirect("dashboard")
 
-    if request.method == 'POST':
-
-        email = request.POST.get('email')
-        password = request.POST.get('password')
-
-        try:
-            user = User.objects.get(email=email)
-        except User.DoesNotExist:
-            return render(request, "login.html", {
-                "error": "Email does not exist"
-            })
-
-        user = authenticate(
-            request,
-            username=user.username,
-            password=password
-        )
-
-        if user is not None:
-
-            auth_login(request, user)
-
-            return redirect('dashboard')
-
-        else:
-            return render(request, "login.html", {
-                "error": "Incorrect password"
-            })
-
-    return render(request, "login.html")
-
-
-@login_required
-def dashboard(request):
-    profile=userprofile.objects.get(user=request.user)
-
-    result=daily_requirement(profile)
-
-    context={
-        "profile":profile,
-        "bmr":result["bmr"],
-        "tdee":result["tdee"],
-        "calorie_target":result["calories_target"],
-        "protein_target":result["protein_target"]
-    }
-
-    return render(request,"dashboard.html",context)    
-        
-
-
-
-# def verify_email(request):
-
-#     if request.method == "POST":
-
-#         # STEP 1: Send OTP
-#         if "send_otp" in request.POST:
-
-#             email = request.POST.get("email", "").strip().lower()
-
-#             otp = str(secrets.randbelow(900000) + 100000)
-
-#             send_mail(
-#                 subject="Email Verification OTP",
-#                 message=f"Your OTP is {otp}. It is valid for 5 minutes.",
-#                 from_email=None,
-#                 recipient_list=[email],
-#                 fail_silently=False,
-#             )
-
-#             request.session["otp"] = otp
-#             request.session["otp_email"] = email
-#             request.session["otp_expiry"] = (
-#                 timezone.now() + timedelta(minutes=5)
-#             ).timestamp()
-
-#             return render(request, "verify_email.html", {
-#                 "otp_sent": True,
-#                 "email": email
-#             })
-
-#         # STEP 2: Verify OTP
-#         elif "verify_otp" in request.POST:
-
-#             entered_otp = request.POST.get("otp", "")
-
-#             saved_otp = request.session.get("otp")
-#             expiry = request.session.get("otp_expiry")
-
-#             if not saved_otp or not expiry:
-#                 return render(request, "verify_email.html", {
-#                     "error": "Please request a new OTP."
-#                 })
-
-#             if timezone.now().timestamp() > expiry:
-#                 request.session.pop("otp", None)
-#                 request.session.pop("otp_expiry", None)
-
-#                 return render(request, "verify_email.html", {
-#                     "error": "OTP expired. Please request a new OTP."
-#                 })
-
-#             if secrets.compare_digest(entered_otp, saved_otp):
-
-#                 email = request.session.get("otp_email")
-
-#                 request.session["verified_email"] = email
-
-#                 request.session.pop("otp", None)
-#                 request.session.pop("otp_expiry", None)
-
-#                 return render(request, "verify_email.html", {
-#                     "success": "Email verified successfully!"
-#                 })
-
-#             return render(request, "verify_email.html", {
-#                 "otp_sent": True,
-#                 "email": request.session.get("otp_email"),
-#                 "error": "Incorrect OTP. Please try again."
-#             })
-
-#     return render(request, "verify_email.html")
-
-
-
-
-
-   
+    return render(request, "complete_signup.html")

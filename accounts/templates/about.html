@@ -1,0 +1,54 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>About | NutriTrack</title>
+
+    <link rel="stylesheet" href="{% static 'css/about.css' %}">
+</head>
+
+<body>
+
+    <div class="container">
+
+        <div class="logo">
+            🌿 NutriTrack
+        </div>
+
+        <div class="content">
+
+            <h1>
+                Welcome to <span>NutriTrack</span>
+            </h1>
+
+            <h2>Your Health, Our Priority!</h2>
+
+            <p>
+                NutriTrack is a smart diet and nutrition tracking
+                system that helps you monitor your daily food intake,
+                calculate calories and achieve your fitness goals.
+
+                Start your journey towards a healthier lifestyle
+                with personalized nutrition tracking.
+            </p>
+
+            <a href="{% url 'home' %}" class="get-started">
+                Get Started →
+            </a>
+
+        </div>
+
+        <div class="footer">
+            Eat Healthy. Stay Fit. Live Better.
+        </div>
+
+    </div>
+
+</body>
+</html>

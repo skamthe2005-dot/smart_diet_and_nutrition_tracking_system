@@ -1,94 +1,72 @@
 
+{% load static %}
+
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
-    <title>Signup</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Create Account | NutriTrack</title>
+
+    <link rel="stylesheet" href="{% static 'css/signup.css' %}">
 </head>
+
 <body>
 
-<h2>Create Account</h2>
+    <div class="signin-box">
 
-<form method="POST">
-    {% csrf_token %}
+        <h2>Welcome to NutriTrack</h2>
 
-    <label>Name</label>
-    <input type="text" name="name" required>
-    <br><br>
+        <p class="subtitle">
+            Create your NutriTrack account using email verification.
+        </p>
 
-    <label>Age</label>
-    <input type="number" name="age" required>
-    <br><br>
+        <!-- Display messages -->
+        {% if messages %}
+            {% for message in messages %}
+                <div class="message {{ message.tags }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
 
-    <label>Password</label>
-    <input type="password" name="password" required>
-    <br><br>
+        <!-- Email OTP Form -->
+        <form method="POST"
+              action="{% url 'send_otp' %}"
+              class="signup-form">
 
-    <label>Gender</label>
-    <select name="gender" required>
-        <option value="male">Male</option>
-        <option value="female">Female</option>
-        <option value="other">Other</option>
-    </select>
-    <br><br>
+            {% csrf_token %}
 
-    <label>Height (cm)</label>
-    <input type="number" step="0.1" name="height" required>
-    <br><br>
+            <div class="form-group">
 
-    <label>Weight (kg)</label>
-    <input type="number" step="0.1" name="weight" required>
-    <br><br>
+                <label for="email">Email Address</label>
 
-    <label>Activity Level</label>
-    <select name="activity_level" required>
-        <option value="sedentary">Sedentary</option>
-        <option value="light">Lightly Active</option>
-        <option value="moderate">Moderately Active</option>
-        <option value="active">Very Active</option>
-    </select>
-    <br><br>
+                <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    placeholder="Enter your email address"
+                    required
+                >
 
-    <label>Fitness Goal</label>
-    <select name="fitness_goal" required>
-        <option value="weight_loss">Weight Loss</option>
-        <option value="weight_gain">Weight Gain</option>
-        <option value="maintenance">Maintain Weight</option>
-    </select>
-    <br><br>
+            </div>
 
-    <label>Email</label>
-    <input type="email" name="email" required>
-    <br><br>
+            <button type="submit" class="email-btn">
+                Send OTP
+            </button>
 
-    <button type="submit" name="send_otp">
-        submit
-    </button>
+        </form>
 
-</form>
+        <p class="login-link">
+            Already have an account?
+            <a href="{% url 'login' %}">Login here</a>
+        </p>
 
-{% comment %} {% if otp_sent %}
-    <p>OTP sent to your email. Check your inbox.</p>
-
-    <form method="POST">
-        {% csrf_token %}
-
-        <label>Enter OTP</label>
-        <input type="text" name="otp" maxlength="6" required>
-
-        <button type="submit" name="verify_otp">
-            Submit OTP
-        </button>
-    </form>
-{% endif %}
-
-{% if error %}
-    <p style="color:red;">{{ error }}</p>
-{% endif %}
-
-{% if success %}
-    <p style="color:green;">{{ success }}</p>
-{% endif %} {% endcomment %}
+    </div>
 
 </body>
 </html>
+
+

@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+{% comment %} <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -14,5 +14,161 @@
 
 
     </form>
+</body>
+</html> {% endcomment %}
+
+
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Login | NutriTrack</title>
+
+    <link rel="stylesheet" href="{% static 'css/login.css' %}">
+
+</head>
+
+<body>
+
+<div class="login-container">
+
+    <!-- Left Section -->
+
+    <div class="left-section">
+
+        <div class="logo">
+            🌿 <span>NutriTrack</span>
+        </div>
+
+        <div class="welcome-content">
+
+            <h1>
+                Welcome <span>Back!</span>
+            </h1>
+
+            <p>
+                Continue your journey towards a healthier
+                lifestyle. Track your meals, monitor your
+                nutrition and achieve your fitness goals.
+            </p>
+
+            <div class="features">
+                <div>🥗 Personalized Nutrition Tracking</div>
+                <div>📊 Monitor Your Daily Progress</div>
+                <div>🎯 Stay Focused on Your Goals</div>
+            </div>
+
+        </div>
+
+        <div class="leaf-decoration">🌱</div>
+
+    </div>
+
+
+    <!-- Right Section -->
+
+    <div class="right-section">
+
+        <div class="form-header">
+
+            <h2>Login to Your Account</h2>
+
+            <p>
+                Welcome back! Please enter your details.
+            </p>
+
+        </div>
+
+
+        {% if error %}
+            <p class="error-message">{{ error }}</p>
+        {% endif %}
+
+        <form method="POST">
+
+            {% csrf_token %}
+
+            <!-- Email -->
+
+            <div class="form-group">
+
+                <label>Email Address</label>
+
+                <input
+                    type="email"
+                    name="email"
+                    placeholder="Enter your email"
+                    value="{{ email|default:'' }}"
+                    required
+                >
+
+            </div>
+
+
+            <!-- Password -->
+
+            <div class="form-group">
+
+                <label>Password</label>
+
+                <input
+                    type="password"
+                    name="password"
+                    placeholder="Enter your password"
+                    required
+                >
+
+            </div>
+
+
+            <!-- Forgot Password -->
+
+            <div class="form-options">
+
+                <label class="remember">
+                    <input type="checkbox" name="remember">
+                    Remember me
+                </label>
+
+                <a href="{% url 'login' %}">Forgot Password?</a>
+
+            </div>
+
+
+            <!-- Login Button -->
+
+            <button type="submit" class="login-btn">
+                Login →
+            </button>
+
+
+            <!-- Signup Link -->
+
+            <p class="signup-link">
+
+                Don't have an account?
+
+                <a href="{% url 'signup' %}">Sign Up</a>
+
+            </p>
+
+        </form>
+
+        {% comment %} <a href="{% url 'email_otp' %}" class="email-otp-link">
+            Continue with email code
+        </a> {% endcomment %}
+
+        <div class="bottom-text">
+            Eat Healthy. Stay Fit. Live Better. 🌿
+        </div>
+
+    </div>
+
+</div>
+
 </body>
 </html>

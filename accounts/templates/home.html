@@ -1,11 +1,14 @@
+{% comment %} {% load static %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Document</title>
+    <link rel="stylesheet" href="{%static 'home.css' %}">
 </head>
 <body>
+    <div class="home">
     <h1>welcome to smart diet and nutrition tracking system </h1>
     <br><br>
     <a href="{% url "signin" %}">
@@ -13,5 +16,102 @@
     <br><br>
     <a href="{% url "login" %}">
     <button type="submit">login</button></a>
+    </div>
+</body>
+</html> {% endcomment %}
+
+
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NutriTrack | Smart Nutrition</title>
+
+    <link rel="stylesheet" href="{% static 'css/home.css' %}">
+     
+</head>
+<body>
+
+    <main class="container">
+
+        <!-- Left Hero Section -->
+        <section class="hero">
+
+            <div class="logo">
+                <span class="logo-icon">🌿</span>
+                <span>NutriTrack</span>
+            </div>
+
+            <div class="hero-content">
+                <h1>
+                    Smart Diet &<br>
+                    <span>Nutrition Tracker</span>
+                </h1>
+
+                <p>
+                    Track your meals, monitor your nutrition,
+                    and achieve your health goals with ease.
+                </p>
+
+                <a href="{% url 'signup' %}" class="primary-btn">
+                    Get Started →
+                </a>
+            </div>
+
+            <div class="decoration">🌿</div>
+
+        </section>
+
+
+        <!-- Right Section -->
+        <section class="features-section">
+
+            <nav class="navbar">
+                <a href="about">About</a>
+                <a href="{% url 'login' %}" class="login-btn">
+                    Login
+                </a>
+                <a href="{% url 'signup' %}" class="signup-btn">
+                    Sign Up
+                </a>
+            </nav>
+
+
+            <div class="features-grid">
+
+                <div class="feature-card">
+                    <div class="feature-icon">▦</div>
+                    <h3>Calculate Your Needs</h3>
+                    <p>Get personalized calorie and nutrition goals.</p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">🍴</div>
+                    <h3>Track Your Meals</h3>
+                    <p>Log your daily food intake with ease.</p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">▥</div>
+                    <h3>View Progress</h3>
+                    <p>Check your nutrition progress with insights.</p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">🏆</div>
+                    <h3>Achieve Your Goals</h3>
+                    <p>Stay on track towards a healthier you.</p>
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
 </body>
 </html>
+

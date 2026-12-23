@@ -1,0 +1,122 @@
+
+/* Google Font */
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
+
+/* General Styling */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Poppins', sans-serif;
+    background: #f4f8f5;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 30px 15px;
+}
+
+/* Form Container */
+form {
+    width: 100%;
+    max-width: 500px;
+    background: #ffffff;
+    padding: 35px;
+    border-radius: 16px;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+}
+
+/* Form Groups */
+.form-group {
+    margin-bottom: 20px;
+}
+
+/* Labels */
+.form-group label {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 8px;
+}
+
+/* Input Fields */
+.form-group input,
+.form-group select,
+.form-group textarea {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid #d9e2dc;
+    border-radius: 8px;
+    outline: none;
+    font-family: 'Poppins', sans-serif;
+    font-size: 14px;
+    color: #333;
+    background: #fafcfb;
+    transition: all 0.3s ease;
+}
+
+/* Focus Effect */
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+    border-color: #2e9d61;
+    background: #ffffff;
+    box-shadow: 0 0 0 3px rgba(46, 157, 97, 0.12);
+}
+
+/* Help Text */
+.form-group small {
+    display: block;
+    font-size: 11px;
+    color: #777;
+    margin-top: 6px;
+}
+
+/* Error Messages */
+.form-group .error {
+    color: #e53935;
+    font-size: 12px;
+    margin-top: 5px;
+}
+
+/* Submit Button */
+button[type="submit"] {
+    width: 100%;
+    padding: 14px;
+    background: #239653;
+    color: white;
+    border: none;
+    border-radius: 9px;
+    font-family: 'Poppins', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    margin-top: 10px;
+}
+
+/* Button Hover */
+button[type="submit"]:hover {
+    background: #187a42;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(35, 150, 83, 0.2);
+}
+
+/* Mobile Responsive */
+@media (max-width: 600px) {
+    form {
+        padding: 25px 20px;
+    }
+
+    .form-group label {
+        font-size: 13px;
+    }
+
+    button[type="submit"] {
+        font-size: 14px;
+    }
+}

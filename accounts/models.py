@@ -8,10 +8,10 @@ class userprofile(models.Model):
         ('other','other'),
     ]
     activity_choices=[
-        ('sedementary','sedementary'),
-        ('light','light activity'),
-        ('moderate','moderate activity'),
-        ('active','very active')
+        ('sedentary','sedentary'),
+        ('lightly_active','light activity'),
+        ('moderately_active','moderate activity'),
+        ('very_active','very active')
     ]
 
     goal_choices=[
@@ -37,3 +37,25 @@ class userprofile(models.Model):
         return self.user.username
 
 
+
+from django.db import models
+from django.utils import timezone
+from datetime import timedelta
+
+
+class EmailOTP(models.Model):
+
+    email = models.EmailField(unique=True)
+
+    otp_hash = models.CharField(max_length=128)
+
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    attempts = models.PositiveIntegerField(default=0)
+
+    def is_expired(self):
+        expiry_time = self.created_at + timedelta(minutes=5)
+        return timezone.now() > expiry_time
+
+    def __str__(self):
+        return self.email

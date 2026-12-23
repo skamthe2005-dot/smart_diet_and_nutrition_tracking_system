@@ -1,29 +1,401 @@
+
+{% load static %}
+
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+
+    <title>Dashboard | NutriTrack</title>
+
+    <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+          rel="stylesheet">
 </head>
+
 <body>
-    <h1>Welcome{{profile.user}}</h1>
-    <h2>Your daily nutrition requirement</h2>
-    <div>
-        <h3>basal metabolic rate (bmr)</h3>
-        <p>{{bmr}}kcal</p>
-    </div>
-    <div>
-        <h3>Daily calories requorement</h3>
-        <p>{{calorie_target}} kcal</p>
-    </div>
 
-    <div>
-        <h3>total daily energy expinditure</h3>
-        <p>{{protein_target}} grams</p>
+<div class="dashboard-container">
 
-    </div>
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
 
-    
+        <div class="brand">
+            <span class="brand-icon">🌿</span>
+            <span>NutriTrack</span>
+        </div>
+
+        <div class="sidebar-menu">
+
+            <p class="menu-heading">MENU</p>
+
+            <a href="#" class="menu-item active">
+                <span>▦</span>
+                Dashboard
+            </a>
+
+            <a href="{% url 'add_food' %}" class="menu-item">
+                <span>🥗</span>
+                Add Food
+            </a>
+
+            <a href="{% url 'update_profile' %}" class="menu-item">
+                <span>👤</span>
+                My Profile
+            </a>
+
+        </div>
+
+        <div class="sidebar-bottom">
+            <div class="sidebar-user">
+                <div class="user-avatar">
+                    {{ request.user.username|first|upper }}
+                </div>
+
+                <div>
+                    <strong>{{ request.user.username }}</strong>
+                    <small>NutriTrack Member</small>
+                </div>
+            </div>
+
+            {% comment %} <a href="{% url 'logout' %}" class="logout-link">
+                ↪ Logout
+            </a> {% endcomment %}
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- HEADER -->
+        <header class="top-header">
+
+            <div>
+                <h1>Dashboard</h1>
+                <p>Track your nutrition and achieve your fitness goals.</p>
+            </div>
+
+            <div class="header-date">
+                <span>📅</span>
+                {% now "l, d F Y" %}
+            </div>
+
+        </header>
+
+
+        <!-- WELCOME SECTION -->
+        <section class="welcome-section">
+
+            <div>
+                <h2>
+                    Hello, {{ request.user.username }}! 👋
+                </h2>
+
+                <p>
+                    Every healthy meal brings you closer to your goal.
+                    Keep going!
+                </p>
+            </div>
+
+            <div class="welcome-icon">🥑</div>
+
+        </section>
+
+
+        <!-- DAILY SUMMARY -->
+        <section class="section">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Today's Nutrition</h2>
+                    <p>Your daily nutrition overview</p>
+                </div>
+            </div>
+
+
+            <div class="nutrition-grid">
+
+                <!-- CALORIES -->
+                <div class="nutrition-card">
+
+                    <div class="card-heading">
+                        <span class="nutrient-icon calorie-icon">🔥</span>
+                        <span class="nutrient-label">Calories</span>
+                    </div>
+
+                    <div class="circular-wrapper">
+
+                        <div class="progress-circle calorie-circle"
+                             style="--progress: {{ calorie_progress }}%;">
+
+                            <div class="circle-inner">
+                                <strong>{{ total_calories|floatformat:0 }}</strong>
+                                <small>kcal</small>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="card-bottom">
+                        <p>
+                            Goal:
+                            <strong>{{ calorie_target|floatformat:0 }} kcal</strong>
+                        </p>
+
+                        <p class="remaining">
+                            {{ remaining_calories|floatformat:0 }} kcal remaining
+                        </p>
+                    </div>
+
+                </div>
+
+
+                <!-- PROTEIN -->
+                <div class="nutrition-card">
+
+                    <div class="card-heading">
+                        <span class="nutrient-icon protein-icon">💪</span>
+                        <span class="nutrient-label">Protein</span>
+                    </div>
+
+                    <div class="circular-wrapper">
+
+                        <div class="progress-circle protein-circle"
+                             style="--progress: {{ protein_progress }}%;">
+
+                            <div class="circle-inner">
+                                <strong>{{ total_protein|floatformat:1 }}</strong>
+                                <small>grams</small>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="card-bottom">
+                        <p>
+                            Goal:
+                            <strong>{{ protein_target|floatformat:0 }} g</strong>
+                        </p>
+
+                        <p class="remaining">
+                            {{ remaining_protein|floatformat:1 }} g remaining
+                        </p>
+                    </div>
+
+                </div>
+
+
+                <!-- CARBOHYDRATES -->
+                <div class="nutrition-card small-card">
+
+                    <div class="card-heading">
+                        <span class="nutrient-icon carbs-icon">🌾</span>
+                        <span class="nutrient-label">Carbohydrates</span>
+                    </div>
+
+                    <div class="small-card-value">
+                        {{ total_carbs|floatformat:1 }}
+                        <small>g</small>
+                    </div>
+
+                    <p class="small-card-description">
+                        Consumed today
+                    </p>
+
+                    <div class="mini-progress">
+                        <div class="mini-progress-fill carbs-fill"></div>
+                    </div>
+
+                </div>
+
+
+                <!-- FATS -->
+                <div class="nutrition-card small-card">
+
+                    <div class="card-heading">
+                        <span class="nutrient-icon fats-icon">🥑</span>
+                        <span class="nutrient-label">Fats</span>
+                    </div>
+
+                    <div class="small-card-value">
+                        {{ total_fats|floatformat:1 }}
+                        <small>g</small>
+                    </div>
+
+                    <p class="small-card-description">
+                        Consumed today
+                    </p>
+
+                    <div class="mini-progress">
+                        <div class="mini-progress-fill fats-fill"></div>
+                    </div>
+
+                </div>
+
+
+                <!-- FIBER -->
+                <div class="nutrition-card small-card">
+
+                    <div class="card-heading">
+                        <span class="nutrient-icon fiber-icon">🥦</span>
+                        <span class="nutrient-label">Fiber</span>
+                    </div>
+
+                    <div class="small-card-value">
+                        {{ total_fiber|floatformat:1 }}
+                        <small>g</small>
+                    </div>
+
+                    <p class="small-card-description">
+                        Consumed today
+                    </p>
+
+                    <div class="mini-progress">
+                        <div class="mini-progress-fill fiber-fill"></div>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- BODY REQUIREMENTS -->
+        <section class="section">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Your Daily Requirements</h2>
+                    <p>Calculated according to your body profile</p>
+                </div>
+            </div>
+
+            <div class="requirements-grid">
+
+                <div class="requirement-card">
+                    <div class="requirement-icon">⚡</div>
+                    <div>
+                        <p>Basal Metabolic Rate</p>
+                        <h3>{{ bmr|floatformat:0 }} <small>kcal</small></h3>
+                        <span>Calories burned at rest</span>
+                    </div>
+                </div>
+
+                <div class="requirement-card">
+                    <div class="requirement-icon">🏃</div>
+                    <div>
+                        <p>Total Daily Energy Expenditure</p>
+                        <h3>{{ tdee|floatformat:0 }} <small>kcal</small></h3>
+                        <span>Estimated daily energy needs</span>
+                    </div>
+                </div>
+
+                <div class="requirement-card">
+                    <div class="requirement-icon">🎯</div>
+                    <div>
+                        <p>Daily Calorie Target</p>
+                        <h3>{{ calorie_target|floatformat:0 }} <small>kcal</small></h3>
+                        <span>Based on your fitness goal</span>
+                    </div>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- FOOD HISTORY -->
+        <section class="section">
+
+            <div class="section-heading food-heading">
+
+                <div>
+                    <h2>Today's Food History</h2>
+                    <p>Foods you have added today</p>
+                </div>
+
+                <a href="{% url 'add_food' %}" class="add-food-btn">
+                    + Add Food
+                </a>
+
+            </div>
+
+
+            <div class="food-table-wrapper">
+
+                <table class="food-table">
+
+                    <thead>
+                        <tr>
+                            <th>Food Name</th>
+                            <th>Quantity</th>
+                            <th>Unit</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for entry in meal_entries %}
+
+                        <tr>
+                            <td>
+                                <span class="food-symbol">🥗</span>
+                                {{ entry.food.name }}
+                            </td>
+
+                            <td>{{ entry.quantity }}</td>
+
+                            <td>{{ entry.unit }}</td>
+                        </tr>
+
+                        {% empty %}
+
+                        <tr>
+                            <td colspan="3" class="empty-message">
+                                <span>🍽️</span>
+                                <p>No food added today.</p>
+                                <a href="{% url 'add_food' %}">
+                                    Start tracking your meals
+                                </a>
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+
+        <!-- FOOTER -->
+        <footer class="dashboard-footer">
+            <p>© 2026 NutriTrack. Eat Healthy. Stay Fit. 🌿</p>
+        </footer>
+
+    </main>
+
+</div>
+<form method="POST" action="{% url 'logout' %}">
+    {% csrf_token %}
+    <button type="submit" class="logout-btn">
+        Logout
+    </button>
+</form>
 
 </body>
 </html>

@@ -1,0 +1,83 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>NutriTrack | Add Food</title>
+
+    <link rel="stylesheet" href="{% static 'css/add_food.css' %}">
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <div class="logo">NutriTrack</div>
+        <a href="{% url 'dashboard' %}" class="back-link">← Dashboard</a>
+    </nav>
+
+    <main class="main-container">
+
+        <div class="food-card">
+
+            <h2>Add Your Food 🍎</h2>
+            <p class="description">
+                Track your meals and monitor your daily nutrition.
+            </p>
+
+            <form method="POST">
+                {% csrf_token %}
+
+                <div class="form-group">
+                    <label>Select Food</label>
+
+                    <select name="food" required>
+                        <option value="">Select Food</option>
+
+                        {% for item in food %}
+                            <option value="{{ item.id }}">
+                                {{ item.name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Enter Quantity</label>
+
+                    <input
+                        type="number"
+                        name="quant"
+                        placeholder="Enter quantity"
+                        min="0.1"
+                        step="0.1"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label>Select Quantity Type</label>
+
+                    <select name="quant-type" required>
+                        <option value="">Select Unit</option>
+                        <option value="grams">Grams</option>
+                        <option value="piece">Piece</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="add-food-btn">
+                    + Add Food
+                </button>
+
+            </form>
+
+        </div>
+
+    </main>
+
+</body>
+</html>
+

@@ -1,0 +1,51 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Email verification | NutriTrack</title>
+    <link rel="stylesheet" href="{% static 'css/signup.css' %}">
+</head>
+<body>
+    <main class="signin-box">
+        <h2>{% if email %}Check your email{% else %}Continue with email{% endif %}</h2>
+        {% if email %}
+            <p class="subtitle">Enter the 6-digit code sent to {{ email }}.</p>
+        {% else %}
+            <p class="subtitle">We'll email you a one-time code to sign in or create your account.</p>
+        {% endif %}
+
+        {% if error %}
+            <p class="error">{{ error }}</p>
+        {% endif %}
+
+        <form method="post" class="signup-form">
+            {% csrf_token %}
+            {% if email %}
+                <div class="form-group">
+                    <label for="{{ form.code.id_for_label }}">{{ form.code.label }}</label>
+                    {{ form.code }}
+                    {% for field_error in form.code.errors %}
+                        <small class="error">{{ field_error }}</small>
+                    {% endfor %}
+                </div>
+                <button type="submit" class="email-btn">Verify code</button>
+            {% else %}
+                <div class="form-group">
+                    <label for="{{ form.email.id_for_label }}">{{ form.email.label }}</label>
+                    {{ form.email }}
+                    {% for field_error in form.email.errors %}
+                        <small class="error">{{ field_error }}</small>
+                    {% endfor %}
+                </div>
+                <button type="submit" class="email-btn">Send verification code</button>
+            {% endif %}
+        </form>
+
+        <p class="login-link">
+            <a href="{% url 'login' %}">Back to login</a>
+        </p>
+    </main>
+</body>
+</html>

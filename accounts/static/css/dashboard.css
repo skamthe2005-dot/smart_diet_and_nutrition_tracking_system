@@ -1,0 +1,802 @@
+
+/* =====================================
+   NUTRITRACK DASHBOARD
+===================================== */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Inter', sans-serif;
+    background: #f5f8f6;
+    color: #25352b;
+}
+
+a {
+    text-decoration: none;
+    color: inherit;
+}
+
+.dashboard-container {
+    display: flex;
+    min-height: 100vh;
+}
+
+
+/* =====================================
+   SIDEBAR
+===================================== */
+
+.sidebar {
+    width: 250px;
+    background: #ffffff;
+    border-right: 1px solid #e8eee9;
+    padding: 28px 20px;
+
+    display: flex;
+    flex-direction: column;
+
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+
+    z-index: 10;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    font-size: 23px;
+    font-weight: 800;
+    color: #18834b;
+
+    margin-bottom: 55px;
+}
+
+.brand-icon {
+    font-size: 28px;
+}
+
+.menu-heading {
+    font-size: 11px;
+    font-weight: 700;
+    color: #9aa89f;
+    letter-spacing: 1.5px;
+
+    margin-bottom: 18px;
+    padding-left: 12px;
+}
+
+.sidebar-menu {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.menu-item {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+
+    padding: 14px 15px;
+    border-radius: 10px;
+
+    color: #68766d;
+    font-size: 14px;
+    font-weight: 500;
+
+    transition: 0.3s;
+}
+
+.menu-item span {
+    font-size: 19px;
+}
+
+.menu-item:hover,
+.menu-item.active {
+    background: #e9f7ee;
+    color: #168447;
+}
+
+.menu-item.active {
+    font-weight: 700;
+}
+
+.sidebar-bottom {
+    margin-top: auto;
+    border-top: 1px solid #edf0ed;
+    padding-top: 20px;
+}
+
+.sidebar-user {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.user-avatar {
+    width: 42px;
+    height: 42px;
+
+    background: #dff3e5;
+    color: #168447;
+
+    border-radius: 50%;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    font-weight: 800;
+}
+
+.sidebar-user strong {
+    display: block;
+    font-size: 13px;
+    margin-bottom: 4px;
+}
+
+.sidebar-user small {
+    color: #8c9990;
+    font-size: 11px;
+}
+
+.logout-link {
+    display: block;
+    padding: 12px;
+    color: #d9534f;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+
+/* =====================================
+   MAIN CONTENT
+===================================== */
+
+.main-content {
+    width: calc(100% - 250px);
+    margin-left: 250px;
+
+    padding: 35px 40px;
+}
+
+.top-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    margin-bottom: 30px;
+}
+
+.top-header h1 {
+    font-size: 27px;
+    font-weight: 800;
+    margin-bottom: 8px;
+}
+
+.top-header p {
+    font-size: 13px;
+    color: #87938a;
+}
+
+.header-date {
+    background: #ffffff;
+    padding: 12px 17px;
+
+    border: 1px solid #e7eee8;
+    border-radius: 10px;
+
+    font-size: 13px;
+    color: #64736a;
+}
+
+
+/* =====================================
+   WELCOME SECTION
+===================================== */
+
+.welcome-section {
+    background: linear-gradient(
+        110deg,
+        #157d46,
+        #32a66a
+    );
+
+    color: white;
+
+    padding: 28px 35px;
+    border-radius: 17px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    margin-bottom: 35px;
+
+    overflow: hidden;
+}
+
+.welcome-section h2 {
+    font-size: 23px;
+    margin-bottom: 10px;
+}
+
+.welcome-section p {
+    font-size: 13px;
+    color: #e1f5e7;
+    line-height: 1.6;
+}
+
+.welcome-icon {
+    font-size: 65px;
+    opacity: 0.9;
+}
+
+
+/* =====================================
+   SECTION HEADINGS
+===================================== */
+
+.section {
+    margin-bottom: 38px;
+}
+
+.section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    margin-bottom: 20px;
+}
+
+.section-heading h2 {
+    font-size: 19px;
+    font-weight: 750;
+    margin-bottom: 6px;
+}
+
+.section-heading p {
+    font-size: 12px;
+    color: #8b988f;
+}
+
+
+/* =====================================
+   NUTRITION CARDS
+===================================== */
+
+.nutrition-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.nutrition-card {
+    background: #ffffff;
+
+    border: 1px solid #edf1ed;
+    border-radius: 15px;
+
+    padding: 22px;
+
+    box-shadow: 0 3px 12px rgba(29, 75, 45, 0.035);
+
+    transition: 0.3s;
+}
+
+.nutrition-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(29, 75, 45, 0.08);
+}
+
+.card-heading {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.nutrient-icon {
+    width: 37px;
+    height: 37px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 10px;
+    font-size: 18px;
+}
+
+.calorie-icon {
+    background: #fff1e4;
+}
+
+.protein-icon {
+    background: #e6f7eb;
+}
+
+.carbs-icon {
+    background: #fff7df;
+}
+
+.fats-icon {
+    background: #e8f3ff;
+}
+
+.fiber-icon {
+    background: #e9f8e9;
+}
+
+.nutrient-label {
+    font-size: 14px;
+    font-weight: 650;
+    color: #526157;
+}
+
+
+/* =====================================
+   CIRCULAR PROGRESS
+===================================== */
+
+.circular-wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 24px 0;
+}
+
+.progress-circle {
+    width: 150px;
+    height: 150px;
+
+    border-radius: 50%;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    position: relative;
+
+    background: conic-gradient(
+        var(--circle-color) var(--progress),
+        #edf1ed var(--progress)
+    );
+
+    transform: rotate(-90deg);
+}
+
+.progress-circle::before {
+    content: "";
+
+    position: absolute;
+
+    width: 122px;
+    height: 122px;
+
+    border-radius: 50%;
+    background: white;
+}
+
+.calorie-circle {
+    --circle-color: #f0a34a;
+}
+
+.protein-circle {
+    --circle-color: #23a35a;
+}
+
+.circle-inner {
+    position: relative;
+    z-index: 1;
+
+    transform: rotate(90deg);
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.circle-inner strong {
+    font-size: 25px;
+    font-weight: 800;
+    color: #26372c;
+}
+
+.circle-inner small {
+    color: #89968d;
+    font-size: 12px;
+    margin-top: 4px;
+}
+
+.card-bottom {
+    border-top: 1px solid #edf1ed;
+    padding-top: 15px;
+}
+
+.card-bottom p {
+    font-size: 12px;
+    color: #8a968d;
+    margin-bottom: 8px;
+}
+
+.card-bottom strong {
+    color: #34483a;
+}
+
+.card-bottom .remaining {
+    color: #168447;
+    font-weight: 650;
+    margin-bottom: 0;
+}
+
+
+/* =====================================
+   SMALL NUTRITION CARDS
+===================================== */
+
+.small-card {
+    padding: 23px;
+}
+
+.small-card-value {
+    font-size: 29px;
+    font-weight: 800;
+    color: #26382c;
+
+    margin-top: 27px;
+}
+
+.small-card-value small {
+    font-size: 14px;
+    font-weight: 500;
+    color: #89968d;
+}
+
+.small-card-description {
+    font-size: 12px;
+    color: #98a39b;
+    margin-top: 7px;
+}
+
+.mini-progress {
+    height: 7px;
+    background: #edf1ed;
+    border-radius: 20px;
+
+    margin-top: 24px;
+    overflow: hidden;
+}
+
+.mini-progress-fill {
+    height: 100%;
+    border-radius: 20px;
+    width: 0;
+}
+
+.carbs-fill {
+    background: #e5b443;
+}
+
+.fats-fill {
+    background: #5c9fe4;
+}
+
+.fiber-fill {
+    background: #49a66a;
+}
+
+
+/* =====================================
+   DAILY REQUIREMENTS
+===================================== */
+
+.requirements-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.requirement-card {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+
+    padding: 22px;
+
+    background: white;
+    border: 1px solid #edf1ed;
+    border-radius: 14px;
+}
+
+.requirement-icon {
+    width: 45px;
+    height: 45px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: #e9f7ed;
+    border-radius: 12px;
+
+    font-size: 21px;
+    flex-shrink: 0;
+}
+
+.requirement-card p {
+    color: #829087;
+    font-size: 11px;
+    margin-bottom: 8px;
+}
+
+.requirement-card h3 {
+    color: #26382c;
+    font-size: 21px;
+    margin-bottom: 5px;
+}
+
+.requirement-card h3 small {
+    font-size: 11px;
+    color: #8c9990;
+    font-weight: 500;
+}
+
+.requirement-card span {
+    color: #9aa69d;
+    font-size: 10px;
+}
+
+
+/* =====================================
+   FOOD HISTORY TABLE
+===================================== */
+
+.food-heading {
+    margin-bottom: 18px;
+}
+
+.add-food-btn {
+    background: #18834b;
+    color: white;
+
+    padding: 11px 18px;
+    border-radius: 8px;
+
+    font-size: 12px;
+    font-weight: 650;
+
+    transition: 0.3s;
+}
+
+.add-food-btn:hover {
+    background: #116b3b;
+}
+
+.food-table-wrapper {
+    background: white;
+    border: 1px solid #edf1ed;
+    border-radius: 14px;
+
+    overflow-x: auto;
+}
+
+.food-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 400px;
+}
+
+.food-table th {
+    background: #f8faf8;
+
+    text-align: left;
+
+    padding: 17px 22px;
+
+    font-size: 12px;
+    color: #89968d;
+    font-weight: 650;
+}
+
+.food-table td {
+    padding: 17px 22px;
+
+    border-top: 1px solid #edf1ed;
+
+    font-size: 13px;
+    color: #526157;
+}
+
+.food-symbol {
+    margin-right: 9px;
+}
+
+.empty-message {
+    text-align: center !important;
+    padding: 40px !important;
+}
+
+.empty-message span {
+    font-size: 35px;
+}
+
+.empty-message p {
+    margin: 10px 0;
+    color: #849087;
+}
+
+.empty-message a {
+    color: #18834b;
+    font-size: 12px;
+    font-weight: 650;
+}
+
+
+/* =====================================
+   FOOTER
+===================================== */
+
+.dashboard-footer {
+    padding: 20px 0;
+    border-top: 1px solid #e8eee9;
+
+    text-align: center;
+
+    color: #9aa69d;
+    font-size: 11px;
+}
+
+
+/* =====================================
+   RESPONSIVE DESIGN
+===================================== */
+
+@media (max-width: 1100px) {
+
+    .nutrition-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .requirements-grid {
+        grid-template-columns: 1fr;
+    }
+
+}
+
+@media (max-width: 768px) {
+
+    .sidebar {
+        width: 75px;
+        padding: 25px 10px;
+    }
+
+    .brand {
+        justify-content: center;
+        font-size: 0;
+        margin-bottom: 40px;
+    }
+
+    .brand-icon {
+        font-size: 27px;
+    }
+
+    .menu-heading {
+        display: none;
+    }
+
+    .menu-item {
+        justify-content: center;
+        font-size: 0;
+        padding: 15px 5px;
+    }
+
+    .menu-item span {
+        font-size: 21px;
+    }
+
+    .sidebar-user {
+        justify-content: center;
+    }
+
+    .sidebar-user > div:last-child,
+    .logout-link {
+        display: none;
+    }
+
+    .main-content {
+        width: calc(100% - 75px);
+        margin-left: 75px;
+        padding: 25px 18px;
+    }
+
+    .top-header h1 {
+        font-size: 22px;
+    }
+
+    .header-date {
+        font-size: 10px;
+        padding: 9px;
+    }
+
+    .welcome-section {
+        padding: 22px;
+    }
+
+    .welcome-section h2 {
+        font-size: 18px;
+    }
+
+    .welcome-icon {
+        font-size: 45px;
+    }
+
+    .nutrition-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .nutrition-card {
+        padding: 16px;
+    }
+
+    .progress-circle {
+        width: 125px;
+        height: 125px;
+    }
+
+    .progress-circle::before {
+        width: 101px;
+        height: 101px;
+    }
+
+    .circle-inner strong {
+        font-size: 21px;
+    }
+
+}
+
+@media (max-width: 480px) {
+
+    .top-header {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 13px;
+    }
+
+    .nutrition-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .requirements-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .welcome-icon {
+        display: none;
+    }
+
+    .section-heading h2 {
+        font-size: 17px;
+    }
+
+    .small-card-value {
+        margin-top: 18px;
+    }
+
+    .food-heading {
+        align-items: flex-start;
+        gap: 12px;
+    }
+
+}
+

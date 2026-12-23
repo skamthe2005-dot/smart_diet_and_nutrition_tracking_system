@@ -1,0 +1,63 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Complete Your Profile | NutriTrack</title>
+
+    <link rel="stylesheet" href="{% static 'css/complete_profile.css' %}">
+</head>
+
+<body>
+
+    <div class="profile-container">
+
+        <div class="profile-header">
+            <h1>Complete Your Profile</h1>
+            <p>Tell us about yourself to get your personalized nutrition plan.</p>
+        </div>
+
+        <form method="POST">
+
+            {% csrf_token %}
+
+            {% for field in form %}
+
+                <div class="form-group">
+
+                    <label for="{{ field.id_for_label }}">
+                        {{ field.label }}
+                    </label>
+
+                    {{ field }}
+
+                    {% if field.help_text %}
+                        <small class="help-text">
+                            {{ field.help_text }}
+                        </small>
+                    {% endif %}
+
+                    {% for error in field.errors %}
+                        <small class="error">
+                            {{ error }}
+                        </small>
+                    {% endfor %}
+
+                </div>
+
+            {% endfor %}
+
+            <button type="submit">
+                Save Profile & Continue
+            </button>
+
+        </form>
+
+    </div>
+
+</body>
+</html>
