@@ -1,7 +1,7 @@
 
-/* =====================================
-   NUTRITRACK DASHBOARD
-===================================== */
+/* ==============================
+   GLOBAL STYLES
+============================== */
 
 * {
     margin: 0;
@@ -12,7 +12,7 @@
 body {
     font-family: 'Inter', sans-serif;
     background: #f5f8f6;
-    color: #25352b;
+    color: #26352c;
 }
 
 a {
@@ -26,36 +26,31 @@ a {
 }
 
 
-/* =====================================
+/* ==============================
    SIDEBAR
-===================================== */
+============================== */
 
 .sidebar {
-    width: 250px;
+    width: 255px;
+    min-width: 255px;
     background: #ffffff;
-    border-right: 1px solid #e8eee9;
     padding: 28px 20px;
-
     display: flex;
     flex-direction: column;
-
+    border-right: 1px solid #e8eee9;
     position: fixed;
     top: 0;
-    left: 0;
     bottom: 0;
-
-    z-index: 10;
+    left: 0;
 }
 
 .brand {
     display: flex;
     align-items: center;
     gap: 10px;
-
     font-size: 23px;
     font-weight: 800;
-    color: #18834b;
-
+    color: #218653;
     margin-bottom: 55px;
 }
 
@@ -66,31 +61,21 @@ a {
 .menu-heading {
     font-size: 11px;
     font-weight: 700;
-    color: #9aa89f;
+    color: #a0aaa3;
     letter-spacing: 1.5px;
-
-    margin-bottom: 18px;
-    padding-left: 12px;
-}
-
-.sidebar-menu {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
+    margin: 0 0 18px 12px;
 }
 
 .menu-item {
     display: flex;
     align-items: center;
     gap: 13px;
-
-    padding: 14px 15px;
-    border-radius: 10px;
-
-    color: #68766d;
+    padding: 13px 15px;
+    margin-bottom: 8px;
+    border-radius: 9px;
+    color: #68756d;
     font-size: 14px;
-    font-weight: 500;
-
+    font-weight: 600;
     transition: 0.3s;
 }
 
@@ -100,128 +85,137 @@ a {
 
 .menu-item:hover,
 .menu-item.active {
-    background: #e9f7ee;
-    color: #168447;
-}
-
-.menu-item.active {
-    font-weight: 700;
+    background: #e9f6ed;
+    color: #218653;
 }
 
 .sidebar-bottom {
     margin-top: auto;
-    border-top: 1px solid #edf0ed;
-    padding-top: 20px;
+}
+
+.sidebar-user-link {
+    display: block;
+    margin-bottom: 18px;
 }
 
 .sidebar-user {
     display: flex;
     align-items: center;
     gap: 12px;
-    margin-bottom: 20px;
+    padding: 12px 8px;
+    border-top: 1px solid #edf1ee;
 }
 
 .user-avatar {
     width: 42px;
     height: 42px;
-
-    background: #dff3e5;
-    color: #168447;
-
-    border-radius: 50%;
-
+    background: #218653;
+    color: white;
     display: flex;
-    align-items: center;
     justify-content: center;
-
-    font-weight: 800;
+    align-items: center;
+    border-radius: 50%;
+    font-size: 17px;
+    font-weight: 700;
 }
 
-.sidebar-user strong {
-    display: block;
+.user-info {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+}
+
+.user-info strong {
     font-size: 13px;
-    margin-bottom: 4px;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
-.sidebar-user small {
-    color: #8c9990;
+.user-info small {
     font-size: 11px;
+    color: #89948c;
 }
 
-.logout-link {
-    display: block;
+/* Logout */
+
+.sidebar-logout {
+    width: 100%;
     padding: 12px;
-    color: #d9534f;
+    background: #fff1ef;
+    border: none;
+    border-radius: 9px;
+    color: #dc5147;
     font-size: 14px;
     font-weight: 600;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.sidebar-logout span {
+    margin-right: 8px;
+    font-size: 18px;
+}
+
+.sidebar-logout:hover {
+    background: #dc5147;
+    color: white;
 }
 
 
-/* =====================================
+/* ==============================
    MAIN CONTENT
-===================================== */
+============================== */
 
 .main-content {
-    width: calc(100% - 250px);
-    margin-left: 250px;
-
-    padding: 35px 40px;
+    margin-left: 255px;
+    width: calc(100% - 255px);
+    padding: 35px 42px;
 }
 
 .top-header {
     display: flex;
-    align-items: center;
     justify-content: space-between;
-
+    align-items: center;
     margin-bottom: 30px;
 }
 
 .top-header h1 {
-    font-size: 27px;
+    font-size: 28px;
     font-weight: 800;
     margin-bottom: 8px;
 }
 
 .top-header p {
-    font-size: 13px;
-    color: #87938a;
+    color: #849087;
+    font-size: 14px;
 }
 
 .header-date {
-    background: #ffffff;
-    padding: 12px 17px;
-
-    border: 1px solid #e7eee8;
-    border-radius: 10px;
-
+    background: white;
+    padding: 12px 18px;
+    border-radius: 9px;
+    border: 1px solid #e8eee9;
     font-size: 13px;
-    color: #64736a;
+    font-weight: 600;
+    color: #526158;
 }
 
 
-/* =====================================
+/* ==============================
    WELCOME SECTION
-===================================== */
+============================== */
 
 .welcome-section {
-    background: linear-gradient(
-        110deg,
-        #157d46,
-        #32a66a
-    );
-
+    background: linear-gradient(110deg, #218653, #3ba66d);
     color: white;
-
-    padding: 28px 35px;
-    border-radius: 17px;
-
+    padding: 30px 35px;
+    border-radius: 16px;
     display: flex;
-    align-items: center;
     justify-content: space-between;
-
+    align-items: center;
     margin-bottom: 35px;
-
-    overflow: hidden;
+    box-shadow: 0 7px 20px rgba(33, 134, 83, 0.12);
 }
 
 .welcome-section h2 {
@@ -231,19 +225,17 @@ a {
 
 .welcome-section p {
     font-size: 13px;
-    color: #e1f5e7;
-    line-height: 1.6;
+    color: #e4f5e9;
 }
 
 .welcome-icon {
-    font-size: 65px;
-    opacity: 0.9;
+    font-size: 55px;
 }
 
 
-/* =====================================
+/* ==============================
    SECTION HEADINGS
-===================================== */
+============================== */
 
 .section {
     margin-bottom: 38px;
@@ -251,9 +243,8 @@ a {
 
 .section-heading {
     display: flex;
-    align-items: center;
     justify-content: space-between;
-
+    align-items: center;
     margin-bottom: 20px;
 }
 
@@ -265,36 +256,34 @@ a {
 
 .section-heading p {
     font-size: 12px;
-    color: #8b988f;
+    color: #89948c;
 }
 
 
-/* =====================================
+/* ==============================
    NUTRITION CARDS
-===================================== */
+============================== */
 
 .nutrition-grid {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 20px;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 16px;
 }
 
 .nutrition-card {
-    background: #ffffff;
-
-    border: 1px solid #edf1ed;
-    border-radius: 15px;
-
-    padding: 22px;
-
-    box-shadow: 0 3px 12px rgba(29, 75, 45, 0.035);
-
+    grid-column: span 3;
+    background: white;
+    padding: 23px;
+    border-radius: 13px;
+    border: 1px solid #edf1ee;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.025);
     transition: 0.3s;
 }
 
-.nutrition-card:hover {
+.nutrition-card:hover,
+.requirement-card:hover {
     transform: translateY(-3px);
-    box-shadow: 0 8px 20px rgba(29, 75, 45, 0.08);
+    box-shadow: 0 7px 20px rgba(0, 0, 0, 0.06);
 }
 
 .card-heading {
@@ -304,380 +293,344 @@ a {
 }
 
 .nutrient-icon {
-    width: 37px;
-    height: 37px;
-
+    width: 35px;
+    height: 35px;
     display: flex;
-    align-items: center;
     justify-content: center;
-
-    border-radius: 10px;
-    font-size: 18px;
+    align-items: center;
+    border-radius: 9px;
+    font-size: 17px;
 }
 
 .calorie-icon {
-    background: #fff1e4;
+    background: #fff0e7;
 }
 
 .protein-icon {
-    background: #e6f7eb;
+    background: #eaf2ff;
 }
 
 .carbs-icon {
-    background: #fff7df;
+    background: #fff7e3;
 }
 
 .fats-icon {
-    background: #e8f3ff;
+    background: #e9f6ed;
 }
 
 .fiber-icon {
-    background: #e9f8e9;
+    background: #e8f5ed;
 }
 
 .nutrient-label {
     font-size: 14px;
     font-weight: 650;
-    color: #526157;
 }
 
 
-/* =====================================
-   CIRCULAR PROGRESS
-===================================== */
+/* Circular Progress */
 
 .circular-wrapper {
     display: flex;
-    align-items: center;
     justify-content: center;
-
-    padding: 24px 0;
+    padding: 25px 0;
 }
 
 .progress-circle {
-    width: 150px;
-    height: 150px;
-
+    width: 145px;
+    height: 145px;
     border-radius: 50%;
-
     display: flex;
-    align-items: center;
     justify-content: center;
-
-    position: relative;
-
+    align-items: center;
     background: conic-gradient(
         var(--circle-color) var(--progress),
-        #edf1ed var(--progress)
+        #edf1ee var(--progress)
     );
-
-    transform: rotate(-90deg);
-}
-
-.progress-circle::before {
-    content: "";
-
-    position: absolute;
-
-    width: 122px;
-    height: 122px;
-
-    border-radius: 50%;
-    background: white;
+    position: relative;
 }
 
 .calorie-circle {
-    --circle-color: #f0a34a;
+    --circle-color: #f19a42;
 }
 
 .protein-circle {
-    --circle-color: #23a35a;
+    --circle-color: #3989d9;
 }
 
 .circle-inner {
-    position: relative;
-    z-index: 1;
-
-    transform: rotate(90deg);
-
+    width: 115px;
+    height: 115px;
+    background: white;
+    border-radius: 50%;
     display: flex;
-    flex-direction: column;
-    align-items: center;
     justify-content: center;
+    align-items: center;
+    flex-direction: column;
 }
 
 .circle-inner strong {
-    font-size: 25px;
+    font-size: 26px;
     font-weight: 800;
-    color: #26372c;
 }
 
 .circle-inner small {
-    color: #89968d;
-    font-size: 12px;
-    margin-top: 4px;
+    font-size: 11px;
+    color: #929c94;
+    margin-top: 3px;
 }
 
 .card-bottom {
-    border-top: 1px solid #edf1ed;
+    border-top: 1px solid #edf1ee;
     padding-top: 15px;
+    text-align: center;
 }
 
 .card-bottom p {
     font-size: 12px;
-    color: #8a968d;
-    margin-bottom: 8px;
+    color: #7d8980;
+    margin-bottom: 7px;
 }
 
 .card-bottom strong {
-    color: #34483a;
+    color: #34443a;
 }
 
-.card-bottom .remaining {
-    color: #168447;
+.remaining {
+    color: #218653 !important;
     font-weight: 650;
-    margin-bottom: 0;
 }
 
 
-/* =====================================
-   SMALL NUTRITION CARDS
-===================================== */
+/* Small Nutrient Cards */
 
 .small-card {
-    padding: 23px;
+    grid-column: span 2;
 }
 
 .small-card-value {
     font-size: 29px;
     font-weight: 800;
-    color: #26382c;
-
-    margin-top: 27px;
+    margin-top: 24px;
 }
 
 .small-card-value small {
-    font-size: 14px;
+    font-size: 13px;
+    color: #89948c;
     font-weight: 500;
-    color: #89968d;
 }
 
 .small-card-description {
     font-size: 12px;
-    color: #98a39b;
-    margin-top: 7px;
+    color: #89948c;
+    margin-top: 6px;
 }
 
 .mini-progress {
-    height: 7px;
-    background: #edf1ed;
-    border-radius: 20px;
-
-    margin-top: 24px;
+    height: 6px;
+    background: #edf1ee;
+    border-radius: 10px;
+    margin-top: 20px;
     overflow: hidden;
 }
 
 .mini-progress-fill {
     height: 100%;
-    border-radius: 20px;
-    width: 0;
+    width: 0%;
+    border-radius: 10px;
 }
 
 .carbs-fill {
-    background: #e5b443;
+    background: #e8ae42;
 }
 
 .fats-fill {
-    background: #5c9fe4;
+    background: #43a879;
 }
 
 .fiber-fill {
-    background: #49a66a;
+    background: #6caa65;
 }
 
 
-/* =====================================
+/* ==============================
    DAILY REQUIREMENTS
-===================================== */
+============================== */
 
 .requirements-grid {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 18px;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 17px;
 }
 
 .requirement-card {
     display: flex;
     align-items: center;
     gap: 15px;
-
-    padding: 22px;
-
+    padding: 23px 18px;
     background: white;
-    border: 1px solid #edf1ed;
-    border-radius: 14px;
+    border: 1px solid #edf1ee;
+    border-radius: 12px;
+    transition: 0.3s;
 }
 
 .requirement-icon {
-    width: 45px;
-    height: 45px;
-
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    background: #e9f7ed;
+    width: 48px;
+    height: 48px;
+    min-width: 48px;
     border-radius: 12px;
-
-    font-size: 21px;
-    flex-shrink: 0;
+    background: #eaf6ed;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 23px;
 }
 
 .requirement-card p {
-    color: #829087;
     font-size: 11px;
+    color: #87928a;
     margin-bottom: 8px;
 }
 
 .requirement-card h3 {
-    color: #26382c;
-    font-size: 21px;
+    font-size: 22px;
+    font-weight: 800;
     margin-bottom: 5px;
 }
 
 .requirement-card h3 small {
     font-size: 11px;
-    color: #8c9990;
     font-weight: 500;
+    color: #89948c;
 }
 
 .requirement-card span {
-    color: #9aa69d;
     font-size: 10px;
+    color: #a0aaa3;
 }
 
 
-/* =====================================
-   FOOD HISTORY TABLE
-===================================== */
+/* ==============================
+   FOOD HISTORY
+============================== */
 
 .food-heading {
-    margin-bottom: 18px;
+    margin-bottom: 20px;
 }
 
 .add-food-btn {
-    background: #18834b;
+    background: #218653;
     color: white;
-
-    padding: 11px 18px;
+    padding: 11px 19px;
     border-radius: 8px;
-
     font-size: 12px;
     font-weight: 650;
-
     transition: 0.3s;
 }
 
 .add-food-btn:hover {
-    background: #116b3b;
+    background: #176d42;
+    transform: translateY(-2px);
 }
 
 .food-table-wrapper {
     background: white;
-    border: 1px solid #edf1ed;
-    border-radius: 14px;
-
+    border-radius: 13px;
+    border: 1px solid #edf1ee;
     overflow-x: auto;
 }
 
 .food-table {
     width: 100%;
     border-collapse: collapse;
-    min-width: 400px;
+    min-width: 450px;
 }
 
 .food-table th {
     background: #f8faf8;
-
-    text-align: left;
-
     padding: 17px 22px;
-
+    text-align: left;
     font-size: 12px;
-    color: #89968d;
-    font-weight: 650;
+    color: #78847b;
+    font-weight: 700;
 }
 
 .food-table td {
     padding: 17px 22px;
-
-    border-top: 1px solid #edf1ed;
-
+    border-top: 1px solid #edf1ee;
     font-size: 13px;
-    color: #526157;
+    color: #526158;
 }
 
 .food-symbol {
-    margin-right: 9px;
+    margin-right: 8px;
 }
 
 .empty-message {
     text-align: center !important;
-    padding: 40px !important;
+    padding: 35px !important;
 }
 
 .empty-message span {
-    font-size: 35px;
+    font-size: 30px;
 }
 
 .empty-message p {
     margin: 10px 0;
-    color: #849087;
+    color: #87928a;
 }
 
 .empty-message a {
-    color: #18834b;
+    color: #218653;
     font-size: 12px;
     font-weight: 650;
 }
 
 
-/* =====================================
+/* ==============================
    FOOTER
-===================================== */
+============================== */
 
 .dashboard-footer {
-    padding: 20px 0;
-    border-top: 1px solid #e8eee9;
-
     text-align: center;
-
-    color: #9aa69d;
+    padding: 22px;
+    border-top: 1px solid #e8eee9;
+    color: #9aa49d;
     font-size: 11px;
+    margin-top: 35px;
 }
 
 
-/* =====================================
+/* ==============================
    RESPONSIVE DESIGN
-===================================== */
+============================== */
 
 @media (max-width: 1100px) {
+
+    .main-content {
+        padding: 30px 25px;
+    }
 
     .nutrition-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
+    .nutrition-card,
+    .small-card {
+        grid-column: span 1;
+    }
+
     .requirements-grid {
         grid-template-columns: 1fr;
     }
-
 }
 
 @media (max-width: 768px) {
 
     .sidebar {
         width: 75px;
-        padding: 25px 10px;
+        min-width: 75px;
+        padding: 22px 10px;
     }
 
     .brand {
@@ -687,17 +640,18 @@ a {
     }
 
     .brand-icon {
-        font-size: 27px;
+        font-size: 25px;
     }
 
-    .menu-heading {
-        display: none;
+    .menu-heading,
+    .menu-item:not(.active) {
+        font-size: 0;
     }
 
     .menu-item {
         justify-content: center;
+        padding: 13px 5px;
         font-size: 0;
-        padding: 15px 5px;
     }
 
     .menu-item span {
@@ -706,97 +660,65 @@ a {
 
     .sidebar-user {
         justify-content: center;
+        padding: 10px 0;
     }
 
-    .sidebar-user > div:last-child,
-    .logout-link {
+    .user-info {
         display: none;
     }
 
+    .sidebar-logout {
+        font-size: 0;
+        padding: 12px 5px;
+    }
+
+    .sidebar-logout span {
+        font-size: 20px;
+        margin: 0;
+    }
+
     .main-content {
-        width: calc(100% - 75px);
         margin-left: 75px;
-        padding: 25px 18px;
+        width: calc(100% - 75px);
+        padding: 25px 15px;
     }
-
-    .top-header h1 {
-        font-size: 22px;
-    }
-
-    .header-date {
-        font-size: 10px;
-        padding: 9px;
-    }
-
-    .welcome-section {
-        padding: 22px;
-    }
-
-    .welcome-section h2 {
-        font-size: 18px;
-    }
-
-    .welcome-icon {
-        font-size: 45px;
-    }
-
-    .nutrition-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 12px;
-    }
-
-    .nutrition-card {
-        padding: 16px;
-    }
-
-    .progress-circle {
-        width: 125px;
-        height: 125px;
-    }
-
-    .progress-circle::before {
-        width: 101px;
-        height: 101px;
-    }
-
-    .circle-inner strong {
-        font-size: 21px;
-    }
-
-}
-
-@media (max-width: 480px) {
 
     .top-header {
         align-items: flex-start;
         flex-direction: column;
-        gap: 13px;
+        gap: 15px;
     }
+
+    .welcome-section {
+        padding: 25px 20px;
+    }
+
+    .welcome-section h2 {
+        font-size: 19px;
+    }
+
+    .welcome-icon {
+        font-size: 35px;
+    }
+}
+
+@media (max-width: 480px) {
 
     .nutrition-grid {
         grid-template-columns: 1fr;
     }
 
-    .requirements-grid {
-        grid-template-columns: 1fr;
-    }
-
-    .welcome-icon {
-        display: none;
+    .nutrition-card,
+    .small-card {
+        grid-column: span 1;
     }
 
     .section-heading h2 {
         font-size: 17px;
     }
 
-    .small-card-value {
-        margin-top: 18px;
+    .add-food-btn {
+        padding: 9px 12px;
+        font-size: 11px;
     }
-
-    .food-heading {
-        align-items: flex-start;
-        gap: 12px;
-    }
-
 }
-

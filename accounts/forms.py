@@ -135,3 +135,48 @@ class UserProfileForm(forms.ModelForm):
                 self.add_error("password", error)
 
         return cleaned_data
+
+
+from django import forms
+from .models import userprofile
+
+
+class UpdateProfileForm(forms.ModelForm):
+
+    class Meta:
+        model = userprofile
+
+        fields = [
+            'age',
+            'gender',
+            'height',
+            'weight',
+            'activity_level',
+            'fitness_goal'
+        ]
+
+        widgets = {
+            'age': forms.NumberInput(attrs={
+                'class': 'form-control'
+            }),
+
+            'gender': forms.Select(attrs={
+                'class': 'form-control'
+            }),
+
+            'height': forms.NumberInput(attrs={
+                'class': 'form-control'
+            }),
+
+            'weight': forms.NumberInput(attrs={
+                'class': 'form-control'
+            }),
+
+            'activity_level': forms.Select(attrs={
+                'class': 'form-control'
+            }),
+
+            'fitness_goal': forms.Select(attrs={
+                'class': 'form-control'
+            }),
+        }

@@ -1,0 +1,222 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Verify OTP | NutriTrack</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #e8f5ec, #f7faf8);
+        }
+
+        .otp-container {
+            width: 420px;
+            max-width: 92%;
+            background: white;
+            padding: 40px 35px;
+            border-radius: 16px;
+            box-shadow: 0 10px 35px rgba(0, 0, 0, 0.08);
+        }
+
+        .logo {
+            text-align: center;
+            font-size: 27px;
+            font-weight: 800;
+            color: #218653;
+            margin-bottom: 30px;
+        }
+
+        .otp-icon {
+            width: 65px;
+            height: 65px;
+            margin: 0 auto 20px;
+            background: #e9f6ed;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 30px;
+        }
+
+        h2 {
+            text-align: center;
+            font-size: 23px;
+            color: #26352c;
+            margin-bottom: 12px;
+        }
+
+        .description {
+            text-align: center;
+            font-size: 13px;
+            line-height: 1.7;
+            color: #849087;
+            margin-bottom: 28px;
+        }
+
+        .form-group {
+            margin-bottom: 22px;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: #39483e;
+            margin-bottom: 10px;
+        }
+
+        .otp-input {
+            width: 100%;
+            padding: 15px;
+            border: 1px solid #dce5de;
+            border-radius: 8px;
+            outline: none;
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: 12px;
+            text-align: center;
+            transition: 0.3s;
+        }
+
+        .otp-input:focus {
+            border-color: #218653;
+            box-shadow: 0 0 0 3px rgba(33, 134, 83, 0.1);
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            background: #218653;
+            color: white;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            background: #176d42;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 12px rgba(33, 134, 83, 0.2);
+        }
+
+        .resend {
+            text-align: center;
+            margin-top: 22px;
+            font-size: 13px;
+            color: #849087;
+        }
+
+        .resend a {
+            color: #218653;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .resend a:hover {
+            text-decoration: underline;
+        }
+
+        .messages {
+            margin-bottom: 18px;
+        }
+
+        .message {
+            padding: 11px;
+            border-radius: 7px;
+            font-size: 13px;
+            margin-bottom: 8px;
+            background: #fff1ef;
+            color: #c0392b;
+        }
+
+        .message.success {
+            background: #e9f6ed;
+            color: #218653;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="otp-container">
+
+    <div class="logo">🌿 NutriTrack</div>
+
+    <div class="otp-icon">📩</div>
+
+    <h2>Verify Your OTP</h2>
+
+    <p class="description">
+        We have sent a 6-digit verification code to your registered email.
+        Please enter the code below to continue.
+    </p>
+
+    <!-- Django Messages -->
+    {% if messages %}
+        <div class="messages">
+            {% for message in messages %}
+                <div class="message {% if message.tags == 'success' %}success{% endif %}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <form method="POST" action="{% url 'verify_reset_otp' %}">
+
+        {% csrf_token %}
+
+        <div class="form-group">
+
+            <label for="otp">Enter 6-Digit OTP</label>
+
+            <input
+                type="text"
+                id="otp"
+                name="otp"
+                class="otp-input"
+                placeholder="------"
+                maxlength="6"
+                minlength="6"
+                pattern="[0-9]{6}"
+                inputmode="numeric"
+                autocomplete="one-time-code"
+                required
+            >
+
+        </div>
+
+        <button type="submit">
+            Verify OTP
+        </button>
+
+    </form>
+
+    <div class="resend">
+        Didn't receive the OTP?
+        <a href="{% url 'forgot_password' %}">Resend OTP</a>
+    </div>
+
+</div>
+
+</body>
+</html>

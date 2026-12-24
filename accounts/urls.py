@@ -1,6 +1,7 @@
 from django.contrib import admin
 from django.urls import path,include
 from . import views
+from django.contrib.auth import views as auth_views
 
 
 urlpatterns = [
@@ -15,7 +16,24 @@ urlpatterns = [
     ),
     path('dashboard/',views.dashboard,name="dashboard"),
     path('about/',views.about,name="about"),
-    path('update_profile/',views.update_profile,name="update_profile"),
+     path(
+        'update_profile/',
+        views.update_profile,
+        name='update_profile'
+    ),
+     path(
+        'my-profile/',
+        views.my_profile,
+        name='my_profile'
+    ),
+    path(
+        'logout/',
+        auth_views.LogoutView.as_view(
+            next_page='login'
+        ),
+        name='logout'
+    ),
+    
     path('',include('nutrition.urls')),
     path(
     'complete-profile/',
@@ -32,4 +50,27 @@ urlpatterns = [
     views.complete_signup,
     name='complete_signup'
 ),
+
+path(
+    'forgot-password/',
+    views.forgot_password,
+    name='forgot_password'
+),
+
+path(
+    'verify-reset-otp/',
+    views.verify_reset_otp,
+    name='verify_reset_otp'
+),
+
+path(
+    'reset-password/',
+    views.reset_password,
+    name='reset_password'
+),
+path('forgot-password/', views.forgot_password, name='forgot_password'),
+
+path('verify-reset-otp/', views.verify_reset_otp, name='verify_reset_otp'),
+
+path('reset-password/', views.reset_password, name='reset_password'),
 ]

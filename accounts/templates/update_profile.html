@@ -1,1 +1,51 @@
-<h1>hello</h1>
+
+
+{% load static %}
+
+{% block content %}
+
+<link rel="stylesheet" href="{% static 'css/update_profile.css' %}">
+
+<div class="update-container">
+
+    <div class="update-header">
+        <h2>Update Your Profile</h2>
+        <p>Keep your personal information up to date.</p>
+    </div>
+
+    <div class="update-card">
+
+        <div class="form-heading">
+            <div class="profile-icon">👤</div>
+            <div>
+                <h3>Personal Information</h3>
+                <p>Update your details below</p>
+            </div>
+        </div>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <div class="form-fields">
+                {{ form.as_p }}
+            </div>
+
+            <div class="form-buttons">
+
+                <button type="submit" class="save-btn">
+                    <span>✓</span> Save Changes
+                </button>
+
+                <a href="{% url 'my_profile' %}" class="cancel-btn">
+                    Cancel
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

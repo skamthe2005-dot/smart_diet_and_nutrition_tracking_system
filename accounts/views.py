@@ -4,6 +4,8 @@ from django.contrib.auth import get_user_model
 from django.contrib.auth.hashers import check_password, make_password
 from .models import userprofile
 from django.utils.text import slugify
+from django.contrib.auth.hashers import make_password, check_password
+from django.contrib.auth.password_validation import validate_password
 import secrets
 from django.contrib.auth import login as auth_login
 from django.core.mail import send_mail
@@ -618,3 +620,242 @@ def complete_signup(request):
         return redirect("dashboard")
 
     return render(request, "complete_signup.html")
+
+
+from django.shortcuts import render, redirect, get_object_or_404
+from django.contrib.auth.decorators import login_required
+from django.contrib import messages
+
+from .models import userprofile
+from .forms import UpdateProfileForm
+
+
+@login_required
+def my_profile(request):
+
+    profile = get_object_or_404(
+        userprofile,
+        user=request.user
+    )
+
+    return render(request, 'profile.html', {
+        'profile': profile
+    })
+
+
+@login_required
+def update_profile(request):
+
+    profile = get_object_or_404(
+        userprofile,
+        user=request.user
+    )
+
+    if request.method == 'POST':
+
+        form = UpdateProfileForm(
+            request.POST,
+            instance=profile
+        )
+
+        if form.is_valid():
+            form.save()
+
+            messages.success(
+                request,
+                "Profile updated successfully!"
+            )
+
+            return redirect('my_profile')
+
+    else:
+        form = UpdateProfileForm(instance=profile)
+
+    return render(request, 'update_profile.html', {
+        'form': form
+    })
+
+
+def forgot_password(request):
+
+    if request.method == "POST":
+
+        email = request.POST.get("email", "").strip().lower()
+
+        if not email:
+            messages.error(request, "Please enter your email.")
+            return redirect("forgot_password")
+
+        user = User.objects.filter(email__iexact=email).first()
+
+        if not user:
+            messages.info(
+                request,
+                "If an account exists with this email, reset instructions will be sent."
+            )
+            return redirect("forgot_password")
+
+        # Check resend cooldown
+        otp_obj = EmailOTP.objects.filter(email=email).first()
+
+        if otp_obj:
+            cooldown = timezone.now() - otp_obj.created_at
+
+            if cooldown < timedelta(seconds=60):
+                messages.warning(
+                    request,
+                    "Please wait 60 seconds before requesting another OTP."
+                )
+                return redirect("forgot_password")
+
+        # Generate 6-digit OTP
+        otp = str(secrets.randbelow(900000) + 100000)
+
+        # Store hashed OTP
+        otp_obj, created = EmailOTP.objects.get_or_create(
+            email=email
+        )
+
+        otp_obj.otp_hash = make_password(otp)
+        otp_obj.created_at = timezone.now()
+        otp_obj.attempts = 0
+        otp_obj.save()
+
+        # Send OTP through Gmail SMTP
+        try:
+            send_mail(
+                subject="NutriTrack - Password Reset OTP",
+                message=f"""
+Hello,
+
+Your password reset OTP is: {otp}
+
+This OTP is valid for 5 minutes.
+
+If you did not request a password reset, ignore this email.
+
+NutriTrack Team
+                """,
+                from_email=None,
+                recipient_list=[email],
+                fail_silently=False
+            )
+
+        except Exception:
+            otp_obj.delete()
+
+            messages.error(
+                request,
+                "Unable to send OTP. Please try again."
+            )
+            return redirect("forgot_password")
+
+        request.session["reset_email"] = email
+        request.session.pop("reset_verified", None)
+
+        messages.success(
+            request,
+            "OTP sent successfully to your email."
+        )
+
+        return redirect("verify_reset_otp")
+
+    return render(request, "forgot_password.html")
+
+
+def verify_reset_otp(request):
+
+    email = request.session.get("reset_email")
+
+    if not email:
+        return redirect("forgot_password")
+
+    try:
+        otp_obj = EmailOTP.objects.get(email=email)
+
+    except EmailOTP.DoesNotExist:
+        messages.error(request, "Please request a new OTP.")
+        return redirect("forgot_password")
+
+    if otp_obj.is_expired():
+        otp_obj.delete()
+        messages.error(request, "OTP expired. Please request a new one.")
+        return redirect("forgot_password")
+
+    if otp_obj.attempts >= 5:
+        otp_obj.delete()
+        messages.error(
+            request,
+            "Maximum attempts exceeded. Request a new OTP."
+        )
+        return redirect("forgot_password")
+
+    if request.method == "POST":
+
+        entered_otp = request.POST.get("otp", "").strip()
+
+        otp_obj.attempts += 1
+        otp_obj.save(update_fields=["attempts"])
+
+        if check_password(entered_otp, otp_obj.otp_hash):
+
+            otp_obj.delete()
+
+            request.session["reset_verified"] = True
+
+            return redirect("reset_password")
+
+        messages.error(request, "Invalid OTP. Please try again.")
+
+    return render(request, "verify_reset_otp.html")
+
+
+def reset_password(request):
+
+    email = request.session.get("reset_email")
+
+    if not email or not request.session.get("reset_verified"):
+        return redirect("forgot_password")
+
+    try:
+        user = User.objects.get(email__iexact=email)
+
+    except User.DoesNotExist:
+        request.session.pop("reset_email", None)
+        request.session.pop("reset_verified", None)
+        return redirect("forgot_password")
+
+    if request.method == "POST":
+
+        password = request.POST.get("password", "")
+        confirm_password = request.POST.get("confirm_password", "")
+
+        if password != confirm_password:
+            messages.error(request, "Passwords do not match.")
+            return redirect("reset_password")
+
+        try:
+            validate_password(password, user=user)
+
+        except ValidationError as error:
+            for message in error.messages:
+                messages.error(request, message)
+
+            return redirect("reset_password")
+
+        # Update password securely
+        user.set_password(password)
+        user.save()
+
+        # Clear reset session
+        request.session.pop("reset_email", None)
+        request.session.pop("reset_verified", None)
+
+        messages.success(
+            request,
+            "Password changed successfully. Please login."
+        )
+
+        return redirect("login")
+
+    return render(request, "reset_password.html")

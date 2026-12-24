@@ -1,0 +1,74 @@
+
+{% load static %}
+<link rel="stylesheet" href="{% static 'css/profile.css' %}">
+
+
+{% block content %}
+
+<div class="profile-container">
+
+    <div class="profile-header">
+        <h2>My Profile</h2>
+        <p>Manage your personal information</p>
+    </div>
+
+    <div class="profile-card">
+
+        <div class="profile-avatar">
+            {{ profile.user.username|first|upper }}
+        </div>
+
+        <h2>{{ profile.user.username }}</h2>
+        <p>{{ profile.user.email }}</p>
+
+        <hr>
+
+        <div class="profile-details">
+
+            <div>
+                <label>Age</label>
+                <p>{{ profile.age }} years</p>
+            </div>
+
+            <div>
+                <label>Gender</label>
+                <p>{{ profile.get_gender_display }}</p>
+            </div>
+
+            <div>
+                <label>Height</label>
+                <p>{{ profile.height }} cm</p>
+            </div>
+
+            <div>
+                <label>Weight</label>
+                <p>{{ profile.weight }} kg</p>
+            </div>
+
+            <div>
+                <label>Activity Level</label>
+                <p>{{ profile.get_activity_level_display }}</p>
+            </div>
+
+            <div>
+                <label>Fitness Goal</label>
+                <p>{{ profile.get_fitness_goal_display }}</p>
+            </div>
+
+        </div>
+
+        <a href="{% url 'update_profile' %}"
+           class="update-btn">
+            ✏️ Update Profile
+        </a>
+
+        <a href="{% url 'dashboard' %}"
+           class="back-btn">
+            Back to Dashboard
+        </a>
+
+    </div>
+
+</div>
+
+{% endblock %}
