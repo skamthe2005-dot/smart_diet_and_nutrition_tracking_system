@@ -7,6 +7,7 @@ from django.utils.text import slugify
 from django.contrib.auth.hashers import make_password, check_password
 from django.contrib.auth.password_validation import validate_password
 import secrets
+from django.contrib.auth import login, authenticate
 from django.contrib.auth import login as auth_login
 from django.core.mail import send_mail
 from django.core.cache import cache

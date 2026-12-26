@@ -1,0 +1,29 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Verify OTP | NutriTrack</title>
+</head>
+<body>
+
+    <h2>Email Verification</h2>
+
+    <p>Enter the OTP sent to your email.</p>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <input
+            type="text"
+            name="otp"
+            placeholder="Enter OTP"
+            maxlength="6"
+            required
+        >
+
+        <button type="submit">Verify OTP</button>
+    </form>
+
+</body>
+</html>
