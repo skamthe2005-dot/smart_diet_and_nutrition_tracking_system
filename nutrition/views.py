@@ -1,6 +1,7 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from decimal import Decimal, InvalidOperation
+from django.http import Http404
 from .models import Food, MealEntry
 
 
@@ -17,6 +18,9 @@ def add_food(request):
         unit = request.POST.get("quant-type")
 
         # Find selected food in database
+        if not food_id or not food_id.isdecimal():
+            raise Http404
+
         selected_food = get_object_or_404(Food, id=food_id)
 
         # Convert quantity into Decimal
