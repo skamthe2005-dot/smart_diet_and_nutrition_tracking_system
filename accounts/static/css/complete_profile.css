@@ -87,23 +87,29 @@ form {
 button[type="submit"] {
     width: 100%;
     padding: 14px;
-    background: #239653;
+    background: linear-gradient(135deg, #28a360 0%, #177142 100%);
     color: white;
     border: none;
-    border-radius: 9px;
+    border-radius: 10px;
     font-family: 'Poppins', sans-serif;
     font-size: 15px;
     font-weight: 600;
+    letter-spacing: 0.01em;
     cursor: pointer;
-    transition: all 0.3s ease;
+    box-shadow: 0 5px 15px rgba(24, 114, 68, 0.25);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
     margin-top: 10px;
 }
 
 /* Button Hover */
 button[type="submit"]:hover {
-    background: #187a42;
+    filter: brightness(1.05);
     transform: translateY(-2px);
-    box-shadow: 0 5px 15px rgba(35, 150, 83, 0.2);
+    box-shadow: 0 9px 22px rgba(24, 114, 68, 0.34);
+}
+
+button[type="submit"]:active {
+    transform: translateY(0) scale(0.985);
 }
 
 /* Mobile Responsive */

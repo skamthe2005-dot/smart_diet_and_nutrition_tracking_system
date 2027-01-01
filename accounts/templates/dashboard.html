@@ -19,26 +19,50 @@
           rel="stylesheet">
 
     <style>
-    .logout-btn {
-        width: 100%;
-        padding: 12px 20px;
-        background-color: #fff1ef;
-        color: #dc5147;
-        border: none;
-        border-radius: 9px;
-        font-size: 14px;
-        font-weight: 600;
-        cursor: pointer;
-        transition: 0.3s ease;
-    }
+        .logout-btn {
+            width: 100%;
+            padding: 12px 20px;
+            background-color: #fff1ef;
+            color: #c93b32;
+            border: 1px solid #f7d0cc;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease, background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+        }
 
-    .logout-btn:hover {
-        background-color: #dc5147;
-        color: white;
-        transform: translateY(-2px);
-        box-shadow: 0 4px 10px rgba(220, 81, 71, 0.2);
-    }
-</style>
+        .logout-btn:hover {
+            background: linear-gradient(135deg, #e04f45 0%, #c0352c 100%);
+            color: white;
+            border-color: transparent;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 14px rgba(201, 59, 50, 0.28);
+        }
+
+        .logout-btn:active {
+            transform: translateY(0) scale(0.985);
+        }
+
+        .food-source {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            background: #eef5ff;
+            color: #3765a3;
+        }
+
+        .ai-source {
+            background: #f0eaff;
+            color: #7651b5;
+        }
+
+        .food-table td {
+            vertical-align: middle;
+        }
+    </style>
 </head>
 
 <body>
@@ -49,8 +73,8 @@
     <aside class="sidebar">
 
         <div class="brand">
-            <span class="brand-icon">🌿</span>
-            <span>NutriTrack</span>
+            <span class="nt-logo-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg></span>
+            <span>Nutri<span class="nt-logo-accent">Track</span></span>
         </div>
 
         <div class="sidebar-menu">
@@ -67,6 +91,11 @@
                 Add Food
             </a>
 
+            <a href="{% url 'ai_food_upload' %}" class="menu-item">
+                <span>🤖</span>
+                AI Food Scanner
+            </a>
+
             <a href="{% url 'update_profile' %}" class="menu-item">
                 <span>👤</span>
                 Update Profile
@@ -74,41 +103,35 @@
 
         </div>
 
-        
-<div class="sidebar-bottom">
+        <!-- SIDEBAR BOTTOM -->
+        <div class="sidebar-bottom">
 
-    <!-- Clickable User Profile -->
-    <a href="{% url 'my_profile' %}" class="sidebar-user-link">
+            <a href="{% url 'my_profile' %}" class="sidebar-user-link">
 
-        <div class="sidebar-user">
+                <div class="sidebar-user">
 
-            <div class="user-avatar">
-                {{ request.user.username|first|upper }}
-            </div>
+                    <div class="user-avatar">
+                        {{ request.user.username|first|upper }}
+                    </div>
 
-            <div class="user-info">
-                <strong>{{ request.user.username }}</strong>
-                <small>NutriTrack Member</small>
-            </div>
+                    <div class="user-info">
+                        <strong>{{ request.user.username }}</strong>
+                        <small>NutriTrack Member</small>
+                    </div>
 
-        </div>
+                </div>
 
-    </a>
+            </a>
 
-    <!-- Logout Button -->
-    <form method="POST" action="{% url 'logout' %}">
-    {% csrf_token %}
-    <button type="submit" class="logout-btn">
-        ↪ Logout
-    </button>
-</form>
+            <!-- LOGOUT -->
+            <form method="POST" action="{% url 'logout' %}">
+                {% csrf_token %}
 
-</div>
+                <button type="submit" class="logout-btn">
+                    ↪ Logout
+                </button>
+            </form>
 
-
-            {% comment %} <a href="{% url 'logout' %}" class="logout-link">
-                ↪ Logout
-            </a> {% endcomment %}
         </div>
 
     </aside>
@@ -152,14 +175,16 @@
         </section>
 
 
-        <!-- DAILY SUMMARY -->
+        <!-- DAILY NUTRITION SUMMARY -->
         <section class="section">
 
             <div class="section-heading">
+
                 <div>
                     <h2>Today's Nutrition</h2>
                     <p>Your daily nutrition overview</p>
                 </div>
+
             </div>
 
 
@@ -188,6 +213,7 @@
                     </div>
 
                     <div class="card-bottom">
+
                         <p>
                             Goal:
                             <strong>{{ calorie_target|floatformat:0 }} kcal</strong>
@@ -196,6 +222,7 @@
                         <p class="remaining">
                             {{ remaining_calories|floatformat:0 }} kcal remaining
                         </p>
+
                     </div>
 
                 </div>
@@ -224,6 +251,7 @@
                     </div>
 
                     <div class="card-bottom">
+
                         <p>
                             Goal:
                             <strong>{{ protein_target|floatformat:0 }} g</strong>
@@ -232,6 +260,7 @@
                         <p class="remaining">
                             {{ remaining_protein|floatformat:1 }} g remaining
                         </p>
+
                     </div>
 
                 </div>
@@ -313,43 +342,74 @@
         </section>
 
 
-        <!-- BODY REQUIREMENTS -->
+        <!-- DAILY REQUIREMENTS -->
         <section class="section">
 
             <div class="section-heading">
+
                 <div>
                     <h2>Your Daily Requirements</h2>
                     <p>Calculated according to your body profile</p>
                 </div>
+
             </div>
 
             <div class="requirements-grid">
 
+                <!-- BMR -->
                 <div class="requirement-card">
+
                     <div class="requirement-icon">⚡</div>
+
                     <div>
                         <p>Basal Metabolic Rate</p>
-                        <h3>{{ bmr|floatformat:0 }} <small>kcal</small></h3>
+
+                        <h3>
+                            {{ bmr|floatformat:0 }}
+                            <small>kcal</small>
+                        </h3>
+
                         <span>Calories burned at rest</span>
                     </div>
+
                 </div>
 
+
+                <!-- TDEE -->
                 <div class="requirement-card">
+
                     <div class="requirement-icon">🏃</div>
+
                     <div>
                         <p>Total Daily Energy Expenditure</p>
-                        <h3>{{ tdee|floatformat:0 }} <small>kcal</small></h3>
+
+                        <h3>
+                            {{ tdee|floatformat:0 }}
+                            <small>kcal</small>
+                        </h3>
+
                         <span>Estimated daily energy needs</span>
                     </div>
+
                 </div>
 
+
+                <!-- CALORIE TARGET -->
                 <div class="requirement-card">
+
                     <div class="requirement-icon">🎯</div>
+
                     <div>
                         <p>Daily Calorie Target</p>
-                        <h3>{{ calorie_target|floatformat:0 }} <small>kcal</small></h3>
+
+                        <h3>
+                            {{ calorie_target|floatformat:0 }}
+                            <small>kcal</small>
+                        </h3>
+
                         <span>Based on your fitness goal</span>
                     </div>
+
                 </div>
 
             </div>
@@ -364,7 +424,10 @@
 
                 <div>
                     <h2>Today's Food History</h2>
-                    <p>Foods you have added today</p>
+
+                    <p>
+                        Foods added manually and detected using AI
+                    </p>
                 </div>
 
                 <a href="{% url 'add_food' %}" class="add-food-btn">
@@ -379,41 +442,111 @@
                 <table class="food-table">
 
                     <thead>
+
                         <tr>
                             <th>Food Name</th>
                             <th>Quantity</th>
                             <th>Unit</th>
+                            <th>Calories</th>
+                            <th>Source</th>
                         </tr>
+
                     </thead>
+
 
                     <tbody>
 
+                        <!-- MANUALLY ADDED FOOD -->
                         {% for entry in meal_entries %}
 
                         <tr>
+
                             <td>
                                 <span class="food-symbol">🥗</span>
                                 {{ entry.food.name }}
                             </td>
 
-                            <td>{{ entry.quantity }}</td>
-
-                            <td>{{ entry.unit }}</td>
-                        </tr>
-
-                        {% empty %}
-
-                        <tr>
-                            <td colspan="3" class="empty-message">
-                                <span>🍽️</span>
-                                <p>No food added today.</p>
-                                <a href="{% url 'add_food' %}">
-                                    Start tracking your meals
-                                </a>
+                            <td>
+                                {{ entry.quantity|floatformat:1 }}
                             </td>
+
+                            <td>
+                                {{ entry.unit }}
+                            </td>
+
+                            <td>
+                                {% if entry.unit == "grams" %}
+                                    {% widthratio entry.food.calories_per_100g 100 1 as calorie_per_gram %}
+                                    {{ entry.quantity|floatformat:1 }} g
+                                {% else %}
+                                    {{ entry.food.calories_per_piece|floatformat:1 }} kcal/piece
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                <span class="food-source">
+                                    Manual
+                                </span>
+                            </td>
+
                         </tr>
 
                         {% endfor %}
+
+
+                        <!-- AI DETECTED FOOD -->
+                        {% for entry in ai_entries %}
+
+                        <tr>
+
+                            <td>
+                                <span class="food-symbol">🤖</span>
+                                {{ entry.food_name }}
+                            </td>
+
+                            <td>
+                                {{ entry.quantity_grams|floatformat:1 }}
+                            </td>
+
+                            <td>
+                                Grams
+                            </td>
+
+                            <td>
+                                {{ entry.calories|floatformat:1 }} kcal
+                            </td>
+
+                            <td>
+                                <span class="food-source ai-source">
+                                    AI Detected
+                                </span>
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+
+                        <!-- EMPTY STATE -->
+                        {% if not meal_entries and not ai_entries %}
+
+                        <tr>
+
+                            <td colspan="5" class="empty-message">
+
+                                <span>🍽️</span>
+
+                                <p>No food added today.</p>
+
+                                <a href="{% url 'add_food' %}">
+                                    Start tracking your meals
+                                </a>
+
+                            </td>
+
+                        </tr>
+
+                        {% endif %}
 
                     </tbody>
 
@@ -426,14 +559,16 @@
 
         <!-- FOOTER -->
         <footer class="dashboard-footer">
-            <p>© 2026 NutriTrack. Eat Healthy. Stay Fit. 🌿</p>
+
+            <p>
+                © 2026 NutriTrack. Eat Healthy. Stay Fit. 🌿
+            </p>
+
         </footer>
-        
 
     </main>
 
 </div>
 
-
 </body>
-</html>
+</html>
