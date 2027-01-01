@@ -173,7 +173,10 @@ from nutrition.models import MealEntry
 def dashboard(request):
 
     # 1. Get logged-in user's profile
-    profile = userprofile.objects.get(user=request.user)
+    profile = userprofile.objects.filter(user=request.user).first()
+
+    if profile is None:
+        return redirect("complete_profile")
 
     # 2. Calculate daily requirements
     requirements = daily_requirement(profile)
