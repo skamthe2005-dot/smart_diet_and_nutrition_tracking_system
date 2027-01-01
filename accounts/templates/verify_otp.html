@@ -1,92 +1,29 @@
 
-{% load static %}
-
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>Email Verification | NutriTrack</title>
-
-    <link rel="stylesheet" href="{% static 'css/verify_otp.css' %}">
+    <title>Verify OTP | NutriTrack</title>
 </head>
-
 <body>
 
-    <div class="verification-container">
+    <h2>Email Verification</h2>
 
-        <div class="verification-card">
+    <p>Enter the OTP sent to your email.</p>
 
-            <!-- Logo -->
-            <div class="logo">
-                <span class="nt-logo-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg></span>
-                <h3>Nutri<span class="nt-logo-accent">Track</span></h3>
-            </div>
+    <form method="POST">
+        {% csrf_token %}
 
-            <!-- Heading -->
-            <h2>Email Verification</h2>
+        <input
+            type="text"
+            name="otp"
+            placeholder="Enter OTP"
+            maxlength="6" inputmode="numeric" autocomplete="one-time-code"
+            required
+        >
 
-            <p class="description">
-                We've sent a 6-digit verification code to your email address.
-            </p>
-
-            {% if email %}
-                <p class="email-display">{{ email }}</p>
-            {% endif %}
-
-            <!-- Error Message -->
-            {% if error %}
-                <div class="error-message">
-                    {{ error }}
-                </div>
-            {% endif %}
-
-            <!-- OTP Form -->
-            <form method="POST">
-
-                {% csrf_token %}
-
-                <label for="otp">Enter Verification Code</label>
-
-                <input
-                    type="text"
-                    id="otp"
-                    name="otp"
-                    placeholder="Enter OTP"
-                    maxlength="6"
-                    minlength="6"
-                    pattern="[0-9]{6}"
-                    inputmode="numeric"
-                    autocomplete="one-time-code"
-                    required
-                >
-
-                {% if form.code.errors %}
-                    <div class="error-message">
-                        {{ form.code.errors.0 }}
-                    </div>
-                {% endif %}
-
-                <button type="submit">
-                    Verify OTP
-                </button>
-
-            </form>
-
-            <!-- Footer -->
-            <div class="footer-text">
-                <p>Didn't receive the code?</p>
-
-                <a href="{% url 'verify_otp' %}">
-                    Request a new OTP
-                </a>
-            </div>
-
-        </div>
-
-    </div>
+        <button type="submit">Verify OTP</button>
+    </form>
 
 </body>
-</html>
+</html>

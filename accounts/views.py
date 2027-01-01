@@ -9,7 +9,6 @@ from django.contrib.auth.password_validation import validate_password
 import secrets
 from nutrition.models import MealEntry, AIFoodEntry
 from django.contrib.auth import login, authenticate
-from django.contrib.auth import login as auth_login
 from django.core.mail import send_mail
 from django.core.cache import cache
 from datetime import timedelta
@@ -199,7 +198,10 @@ from nutrition.models import MealEntry
 def dashboard(request):
 
     # 1. Get logged-in user's profile
-    profile = userprofile.objects.get(user=request.user)
+    profile = userprofile.objects.filter(user=request.user).first()
+
+    if profile is None:
+        return redirect("complete_profile")
 
     # 2. Calculate daily requirements
     requirements = daily_requirement(profile)

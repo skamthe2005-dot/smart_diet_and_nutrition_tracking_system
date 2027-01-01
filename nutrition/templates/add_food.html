@@ -15,51 +15,30 @@
 <body>
 
     <nav class="navbar">
-        <div class="logo"><span class="nt-logo-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg></span><span>Nutri<span class="nt-logo-accent">Track</span></span></div>
-        <a href="{% url 'dashboard' %}" class="back-link">
-            ← Dashboard
-        </a>
+        <div class="logo">NutriTrack</div>
+        <a href="{% url 'dashboard' %}" class="back-link">← Dashboard</a>
     </nav>
 
     <main class="main-container">
 
-        <!-- AI FOOD SCANNER SECTION -->
-        <div class="ai-scanner-card">
-
-            <div class="ai-icon">🤖</div>
-
-            <div class="ai-content">
-                <h2>AI Food Scanner</h2>
-
-                <p>
-                    Upload a picture of your meal and let AI
-                    recognize the food automatically.
-                </p>
-
-                <a href="{% url 'ai_food_upload' %}" class="ai-btn">
-                    ✦ Scan Food with AI
-                </a>
-            </div>
-
-        </div>
-
-
-        <!-- MANUAL FOOD ENTRY -->
         <div class="food-card">
 
             <h2>Add Your Food 🍎</h2>
-
             <p class="description">
                 Track your meals and monitor your daily nutrition.
             </p>
+
+            {% if error %}
+                <p role="alert">{{ error }}</p>
+            {% endif %}
 
             <form method="POST">
                 {% csrf_token %}
 
                 <div class="form-group">
-                    <label>Select Food</label>
+                    <label for="food">Select Food</label>
 
-                    <select name="food" required>
+                    <select id="food" name="food" required>
                         <option value="">Select Food</option>
 
                         {% for item in food %}
@@ -71,11 +50,11 @@
                 </div>
 
                 <div class="form-group">
-                    <label>Enter Quantity</label>
+                    <label for="quantity">Enter Quantity</label>
 
                     <input
                         type="number"
-                        name="quant"
+                        id="quantity" name="quant"
                         placeholder="Enter quantity"
                         min="0.1"
                         step="0.1"
@@ -84,9 +63,9 @@
                 </div>
 
                 <div class="form-group">
-                    <label>Select Quantity Type</label>
+                    <label for="quantity-unit">Select Quantity Type</label>
 
-                    <select name="quant-type" required>
+                    <select id="quantity-unit" name="quant-type" required>
                         <option value="">Select Unit</option>
                         <option value="grams">Grams</option>
                         <option value="piece">Piece</option>
@@ -106,4 +85,3 @@
 </body>
 </html>
 
-
