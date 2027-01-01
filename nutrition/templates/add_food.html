@@ -28,6 +28,10 @@
                 Track your meals and monitor your daily nutrition.
             </p>
 
+            {% if error %}
+                <p role="alert">{{ error }}</p>
+            {% endif %}
+
             <form method="POST">
                 {% csrf_token %}
 
