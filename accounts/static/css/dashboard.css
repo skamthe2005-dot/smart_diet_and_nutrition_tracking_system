@@ -48,14 +48,33 @@ a {
     display: flex;
     align-items: center;
     gap: 10px;
-    font-size: 23px;
+    font-size: 22px;
     font-weight: 800;
-    color: #218653;
+    letter-spacing: -0.02em;
+    color: #143d29;
     margin-bottom: 55px;
 }
 
-.brand-icon {
-    font-size: 28px;
+.nt-logo-badge {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #28a360 0%, #177142 100%);
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 5px 14px rgba(24, 114, 68, 0.28);
+}
+
+.nt-logo-badge svg {
+    width: 20px;
+    height: 20px;
+}
+
+.nt-logo-accent {
+    color: #218653;
 }
 
 .menu-heading {
@@ -519,18 +538,27 @@ a {
 }
 
 .add-food-btn {
-    background: #218653;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: linear-gradient(135deg, #28a360 0%, #177142 100%);
     color: white;
-    padding: 11px 19px;
-    border-radius: 8px;
-    font-size: 12px;
-    font-weight: 650;
-    transition: 0.3s;
+    padding: 11px 20px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    box-shadow: 0 5px 14px rgba(24, 114, 68, 0.24);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
 }
 
 .add-food-btn:hover {
-    background: #176d42;
+    filter: brightness(1.05);
     transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(24, 114, 68, 0.34);
+}
+
+.add-food-btn:active {
+    transform: translateY(0) scale(0.98);
 }
 
 .food-table-wrapper {

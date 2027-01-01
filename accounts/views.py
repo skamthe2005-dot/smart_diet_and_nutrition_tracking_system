@@ -7,6 +7,7 @@ from django.utils.text import slugify
 from django.contrib.auth.hashers import make_password, check_password
 from django.contrib.auth.password_validation import validate_password
 import secrets
+from nutrition.models import MealEntry, AIFoodEntry
 from django.contrib.auth import login, authenticate
 from django.core.mail import send_mail
 from django.core.cache import cache
@@ -81,7 +82,7 @@ def _clear_email_otp(session):
 def logout_view(request):
     if request.method == "POST":
         logout(request)
-        return redirect('signin')
+        return redirect('login')
 
     return redirect('dashboard')
 
@@ -111,16 +112,27 @@ def after_login(request):
 
 
 
+
 @login_required
 def complete_profile(request):
 
+    # Get existing profile or None
     profile = userprofile.objects.filter(
         user=request.user
     ).first()
 
-    if profile and profile.age and profile.gender:
+    # Check whether profile is already completed
+    if profile and all([
+        profile.age,
+        profile.gender,
+        profile.height,
+        profile.weight,
+        profile.activity_level,
+        profile.fitness_goal,
+    ]):
         return redirect("dashboard")
 
+    # Handle profile form submission
     if request.method == "POST":
 
         form = UserProfileForm(
@@ -131,33 +143,46 @@ def complete_profile(request):
 
         if form.is_valid():
 
-            # Save personal information
+            # Save profile information
             profile = form.save(commit=False)
             profile.user = request.user
             profile.save()
 
-            password = form.cleaned_data.get("password")
-            if password:
-                request.user.set_password(password)
-                request.user.save()
-                from django.contrib.auth import update_session_auth_hash
-                update_session_auth_hash(request, request.user)
+            # Save login password
+            password = form.cleaned_data["password"]
+
+            request.user.set_password(password)
+            request.user.save()
+
+            # Keep user logged in after password update
+            from django.contrib.auth import update_session_auth_hash
+
+            update_session_auth_hash(
+                request,
+                request.user
+            )
+
+            messages.success(
+                request,
+                "Your profile has been completed successfully!"
+            )
 
             return redirect("dashboard")
 
     else:
-        form = UserProfileForm(instance=profile, user=request.user)
+
+        form = UserProfileForm(
+            instance=profile,
+            user=request.user,
+        )
 
     return render(
         request,
         "complete_profile.html",
-        {"form": form}
+        {
+            "form": form
+        }
     )
-
-
-
-def forgot_password(request):
-    return render(request,"forgot_password.html")
 
 
 def about(request):
@@ -167,6 +192,7 @@ def about(request):
 from django.utils import timezone
 from .models import userprofile
 from nutrition.models import MealEntry
+
 
 @login_required
 def dashboard(request):
@@ -185,22 +211,29 @@ def dashboard(request):
     calorie_target = float(requirements["calories_target"])
     protein_target = float(requirements["protein_target"])
 
-    # 3. Get today's meal entries
+    # 3. Get today's date
     today = timezone.localdate()
 
+    # 4. Get manual meal entries
     meal_entries = MealEntry.objects.filter(
         user=request.user,
         date=today
     ).select_related("food")
 
-    # 4. Initialize nutrition totals
+    # 5. Get AI meal entries
+    ai_entries = AIFoodEntry.objects.filter(
+        user=request.user,
+        date=today
+    )
+
+    # 6. Initialize nutrition totals
     total_calories = 0
     total_protein = 0
     total_carbs = 0
     total_fats = 0
     total_fiber = 0
 
-    # 5. Calculate nutrition for each meal
+    # 7. Calculate manual meal nutrition
     for entry in meal_entries:
 
         food = entry.food
@@ -210,28 +243,65 @@ def dashboard(request):
 
             multiplier = quantity / 100
 
-            total_calories += float(food.calories_per_100g or 0) * multiplier
-            total_protein += float(food.protein_per_100g or 0) * multiplier
-            total_carbs += float(food.carbs_per_100g or 0) * multiplier
-            total_fats += float(food.fats_per_100g or 0) * multiplier
-            total_fiber += float(food.fiber_per_100g or 0) * multiplier
+            total_calories += float(
+                food.calories_per_100g or 0
+            ) * multiplier
+
+            total_protein += float(
+                food.protein_per_100g or 0
+            ) * multiplier
+
+            total_carbs += float(
+                food.carbs_per_100g or 0
+            ) * multiplier
+
+            total_fats += float(
+                food.fats_per_100g or 0
+            ) * multiplier
+
+            total_fiber += float(
+                food.fiber_per_100g or 0
+            ) * multiplier
 
         elif entry.unit == "piece":
 
-            total_calories += float(food.calories_per_piece or 0) * quantity
-            total_protein += float(food.protein_per_piece or 0) * quantity
-            total_carbs += float(food.carbs_per_piece or 0) * quantity
-            total_fats += float(food.fats_per_piece or 0) * quantity
-            total_fiber += float(food.fiber_per_piece or 0) * quantity
+            total_calories += float(
+                food.calories_per_piece or 0
+            ) * quantity
 
-    # 6. Round nutrition totals
+            total_protein += float(
+                food.protein_per_piece or 0
+            ) * quantity
+
+            total_carbs += float(
+                food.carbs_per_piece or 0
+            ) * quantity
+
+            total_fats += float(
+                food.fats_per_piece or 0
+            ) * quantity
+
+            total_fiber += float(
+                food.fiber_per_piece or 0
+            ) * quantity
+
+    # 8. Calculate AI meal nutrition
+    for entry in ai_entries:
+
+        total_calories += float(entry.calories)
+        total_protein += float(entry.protein)
+        total_carbs += float(entry.carbs)
+        total_fats += float(entry.fats)
+        total_fiber += float(entry.fiber)
+
+    # 9. Round nutrition totals
     total_calories = round(total_calories, 2)
     total_protein = round(total_protein, 2)
     total_carbs = round(total_carbs, 2)
     total_fats = round(total_fats, 2)
     total_fiber = round(total_fiber, 2)
 
-    # 7. Calculate remaining calories and protein
+    # 10. Calculate remaining nutrition
     remaining_calories = round(
         max(0, calorie_target - total_calories), 2
     )
@@ -240,19 +310,24 @@ def dashboard(request):
         max(0, protein_target - total_protein), 2
     )
 
-    # 8. Calculate progress percentages
+    # 11. Calculate progress percentages
     calorie_progress = min(
         100,
-        round((total_calories / calorie_target) * 100, 2)
+        round(
+            (total_calories / calorie_target) * 100, 2
+        )
     ) if calorie_target > 0 else 0
 
     protein_progress = min(
         100,
-        round((total_protein / protein_target) * 100, 2)
+        round(
+            (total_protein / protein_target) * 100, 2
+        )
     ) if protein_target > 0 else 0
 
-    # 9. Send data to dashboard template
+    # 12. Dashboard context
     context = {
+
         "profile": profile,
 
         "bmr": bmr,
@@ -274,8 +349,15 @@ def dashboard(request):
         "protein_progress": protein_progress,
 
         "meal_entries": meal_entries,
+        "ai_entries": ai_entries,
     }
-    return render(request, "dashboard.html", context)
+
+    return render(
+        request,
+        "dashboard.html",
+        context
+    )
+
 
 def update_profile(request):
     return render(request,"update_profile.html")
@@ -374,7 +456,8 @@ def verify_email_otp(request):
                     user,
                     backend="django.contrib.auth.backends.ModelBackend",
                 )
-                return redirect("after_login")
+                # return redirect("after_login")
+                return redirect("complete_profile")
         else:
             attempts = request.session.get("email_otp_attempts", 0) + 1
             request.session["email_otp_attempts"] = attempts
@@ -535,48 +618,71 @@ NutriTrack Team
 
 
 def verify_otp(request):
-
     email = request.session.get("verify_email")
 
     if not email:
+        messages.error(request, "Please request OTP first.")
         return redirect("signup")
 
     if request.method == "POST":
-
         entered_otp = request.POST.get("otp", "").strip()
 
         try:
             otp_obj = EmailOTP.objects.get(email=email)
-
         except EmailOTP.DoesNotExist:
             messages.error(request, "Please request a new OTP.")
             return redirect("signup")
 
         if otp_obj.is_expired():
             otp_obj.delete()
-            messages.error(request, "OTP expired.")
+            request.session.pop("verify_email", None)
+            messages.error(request, "OTP expired. Please request a new OTP.")
             return redirect("signup")
 
         if otp_obj.attempts >= 5:
             otp_obj.delete()
+            request.session.pop("verify_email", None)
             messages.error(request, "Too many incorrect attempts.")
             return redirect("signup")
 
-        otp_obj.attempts += 1
-        otp_obj.save()
-
         if check_password(entered_otp, otp_obj.otp_hash):
 
-            otp_obj.delete()
+            # Check if email is already registered
+            if User.objects.filter(email__iexact=email).exists():
+                otp_obj.delete()
+                request.session.pop("verify_email", None)
+                messages.error(request, "This email is already registered. Please login.")
+                return redirect("login")
 
-            request.session["email_verified"] = email
+            # Create user with an unusable password initially
+            user = User.objects.create_user(
+                username=_username_for_email(email),
+                email=email,
+            )
+
+            otp_obj.delete()
             request.session.pop("verify_email", None)
 
-            return redirect("complete_signup")
+            # Log in the newly verified user
+            auth_login(
+                request,
+                user,
+                backend="django.contrib.auth.backends.ModelBackend",
+            )
 
-        messages.error(request, "Invalid OTP.")
+            messages.success(
+                request,
+                "Email verified successfully! Complete your profile."
+            )
 
-    return render(request, "verify_otp.html")
+            return redirect("complete_profile")
+
+        else:
+            otp_obj.attempts += 1
+            otp_obj.save(update_fields=["attempts"])
+            messages.error(request, "Invalid OTP. Please try again.")
+
+    return render(request, "verify_otp.html", {"email": email})
 
 def complete_signup(request):
 
@@ -698,23 +804,10 @@ def forgot_password(request):
             )
             return redirect("forgot_password")
 
-        # Check resend cooldown
-        otp_obj = EmailOTP.objects.filter(email=email).first()
-
-        if otp_obj:
-            cooldown = timezone.now() - otp_obj.created_at
-
-            if cooldown < timedelta(seconds=60):
-                messages.warning(
-                    request,
-                    "Please wait 60 seconds before requesting another OTP."
-                )
-                return redirect("forgot_password")
-
-        # Generate 6-digit OTP
+        # Generate OTP
         otp = str(secrets.randbelow(900000) + 100000)
 
-        # Store hashed OTP
+        # Save hashed OTP
         otp_obj, created = EmailOTP.objects.get_or_create(
             email=email
         )
@@ -724,41 +817,43 @@ def forgot_password(request):
         otp_obj.attempts = 0
         otp_obj.save()
 
-        # Send OTP through Gmail SMTP
+        # Send OTP
         try:
-            send_mail(
+
+            result = send_mail(
                 subject="NutriTrack - Password Reset OTP",
-                message=f"""
-Hello,
-
-Your password reset OTP is: {otp}
-
-This OTP is valid for 5 minutes.
-
-If you did not request a password reset, ignore this email.
-
-NutriTrack Team
-                """,
+                message=(
+                    f"Hello,\n\n"
+                    f"Your password reset OTP is: {otp}\n\n"
+                    f"This OTP is valid for 5 minutes.\n\n"
+                    f"NutriTrack Team"
+                ),
                 from_email=None,
                 recipient_list=[email],
                 fail_silently=False
             )
 
-        except Exception:
-            otp_obj.delete()
+            if result != 1:
+                raise Exception("Email was not sent.")
+
+        except Exception as e:
+
+            print("EMAIL ERROR:", repr(e))
 
             messages.error(
                 request,
-                "Unable to send OTP. Please try again."
+                "Unable to send OTP. Please check email configuration."
             )
+
             return redirect("forgot_password")
 
+        # Store session
         request.session["reset_email"] = email
         request.session.pop("reset_verified", None)
 
         messages.success(
             request,
-            "OTP sent successfully to your email."
+            "OTP sent successfully. Check your email."
         )
 
         return redirect("verify_reset_otp")

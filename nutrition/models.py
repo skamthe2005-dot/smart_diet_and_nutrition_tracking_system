@@ -28,7 +28,6 @@ class Food(models.Model):
         max_digits=10, decimal_places=2, default=0
     )
 
-
     # Nutritional values per 1 piece
     calories_per_piece = models.DecimalField(
         max_digits=10, decimal_places=2,
@@ -55,10 +54,8 @@ class Food(models.Model):
         null=True, blank=True
     )
 
-
     def __str__(self):
         return self.name
-
 
 
 class MealEntry(models.Model):
@@ -93,7 +90,7 @@ class MealEntry(models.Model):
     unit = models.CharField(
         max_length=10,
         choices=UNIT_CHOICES,
-        default=0
+        default='grams'
     )
 
     meal_type = models.CharField(
@@ -107,3 +104,65 @@ class MealEntry(models.Model):
     def __str__(self):
         return f"{self.user} - {self.food} - {self.quantity}"
 
+
+class AIFoodEntry(models.Model):
+
+    MEAL_CHOICES = [
+        ('breakfast', 'Breakfast'),
+        ('lunch', 'Lunch'),
+        ('dinner', 'Dinner'),
+        ('snacks', 'Snacks'),
+    ]
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE
+    )
+
+    food_name = models.CharField(max_length=200)
+
+    quantity_grams = models.DecimalField(
+        max_digits=10,
+        decimal_places=2
+    )
+
+    calories = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        default=0
+    )
+
+    protein = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        default=0
+    )
+
+    carbs = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        default=0
+    )
+
+    fats = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        default=0
+    )
+
+    fiber = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        default=0
+    )
+
+    meal_type = models.CharField(
+        max_length=20,
+        choices=MEAL_CHOICES,
+        default='snacks'
+    )
+
+    date = models.DateField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.user} - {self.food_name}"

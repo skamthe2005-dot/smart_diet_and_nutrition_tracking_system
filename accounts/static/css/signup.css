@@ -54,17 +54,27 @@ h2 {
 
 .email-btn {
     width: 100%;
-    padding: 13px;
+    padding: 14px;
     border: none;
-    border-radius: 6px;
-    background: #23834a;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #28a360 0%, #177142 100%);
     color: white;
-    font-size: 16px;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
     cursor: pointer;
+    box-shadow: 0 5px 15px rgba(24, 114, 68, 0.25);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
 }
 
 .email-btn:hover {
-    background: #176637;
+    filter: brightness(1.05);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(24, 114, 68, 0.34);
+}
+
+.email-btn:active {
+    transform: translateY(0) scale(0.985);
 }
 
 .login-link {

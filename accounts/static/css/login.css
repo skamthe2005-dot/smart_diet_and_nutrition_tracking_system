@@ -29,9 +29,35 @@ body {
 }
 
 .logo {
-    font-size: 25px;
-    font-weight: bold;
-    color: #173f32;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: #143d29;
+}
+
+.nt-logo-badge {
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+    background: linear-gradient(135deg, #28a360 0%, #177142 100%);
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 5px 14px rgba(24, 114, 68, 0.28);
+}
+
+.nt-logo-badge svg {
+    width: 21px;
+    height: 21px;
+}
+
+.nt-logo-accent {
+    color: #218653;
 }
 
 .welcome-content {
@@ -183,17 +209,26 @@ form {
 .login-btn {
     width: 100%;
     padding: 15px;
-    background: #319957;
+    background: linear-gradient(135deg, #28a360 0%, #177142 100%);
     color: white;
     border: none;
     border-radius: 30px;
     font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
     cursor: pointer;
-    transition: 0.3s;
+    box-shadow: 0 6px 16px rgba(24, 114, 68, 0.26);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
 }
 
 .login-btn:hover {
-    background: #237b43;
+    filter: brightness(1.05);
+    transform: translateY(-2px);
+    box-shadow: 0 9px 22px rgba(24, 114, 68, 0.34);
+}
+
+.login-btn:active {
+    transform: translateY(0) scale(0.985);
 }
 
 

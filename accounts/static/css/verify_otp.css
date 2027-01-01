@@ -1,4 +1,6 @@
 
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
 * {
     margin: 0;
     padding: 0;
@@ -6,80 +8,175 @@
 }
 
 body {
-    font-family: Arial, sans-serif;
-    background: #f4f8f4;
+    min-height: 100vh;
+    font-family: 'Inter', sans-serif;
+    background: #f4f8f5;
+
     display: flex;
+    flex-direction: column;
     justify-content: center;
     align-items: center;
-    min-height: 100vh;
+
+    padding: 20px;
 }
 
-.otp-container {
-    width: 400px;
-    padding: 35px;
-    background: white;
-    border-radius: 12px;
-    text-align: center;
-    box-shadow: 0 5px 20px rgba(0,0,0,0.1);
-}
-
-h2 {
-    color: #23834a;
-    margin-bottom: 15px;
-}
-
-p {
-    color: #666;
-    margin-bottom: 22px;
-    line-height: 1.5;
-}
-
-.form-group {
-    margin-bottom: 20px;
-}
-
-input {
+/* Heading */
+body > h2 {
     width: 100%;
-    padding: 14px;
-    border: 1px solid #ccc;
-    border-radius: 7px;
+    max-width: 440px;
+
+    background: #ffffff;
+    color: #21834b;
+
+    font-size: 28px;
+    font-weight: 700;
     text-align: center;
+
+    padding: 40px 30px 12px;
+
+    border-radius: 14px 14px 0 0;
+}
+
+/* Description */
+body > p {
+    width: 100%;
+    max-width: 440px;
+
+    background: #ffffff;
+    color: #777777;
+
+    font-size: 14px;
+    text-align: center;
+
+    padding: 10px 30px 25px;
+}
+
+/* Form */
+body > form {
+    width: 100%;
+    max-width: 440px;
+
+    background: #ffffff;
+
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+
+    padding: 10px 35px 40px;
+
+    border-radius: 0 0 14px 14px;
+}
+
+/* OTP Input */
+form input {
+    width: 100%;
+    height: 55px;
+
+    border: 1px solid #d8e3da;
+    border-radius: 8px;
+
+    outline: none;
+
+    background: #ffffff;
+
     font-size: 20px;
-    letter-spacing: 6px;
+    font-weight: 600;
+    letter-spacing: 8px;
+    text-align: center;
+
+    color: #234b32;
+
+    transition: 0.3s;
 }
 
-button {
+form input::placeholder {
+    font-size: 14px;
+    font-weight: 400;
+    letter-spacing: 2px;
+    color: #999999;
+}
+
+form input:focus {
+    border-color: #21834b;
+    box-shadow: 0 0 0 3px rgba(33, 131, 75, 0.12);
+}
+
+/* Logo Badge */
+.nt-logo-badge {
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+    background: linear-gradient(135deg, #28a360 0%, #177142 100%);
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 5px 14px rgba(24, 114, 68, 0.28);
+}
+
+.nt-logo-badge svg {
+    width: 21px;
+    height: 21px;
+}
+
+.nt-logo-accent {
+    color: #218653;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    font-weight: 800;
+    color: #143d29;
+}
+
+/* Verify Button */
+form button {
     width: 100%;
-    padding: 13px;
+    height: 50px;
+
+    background: linear-gradient(135deg, #28a360 0%, #177142 100%);
+    color: #ffffff;
+
     border: none;
-    border-radius: 7px;
-    background: #23834a;
-    color: white;
-    font-size: 16px;
+    border-radius: 10px;
+
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+
     cursor: pointer;
+    box-shadow: 0 5px 15px rgba(24, 114, 68, 0.25);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
 }
 
-button:hover {
-    background: #176637;
+form button:hover {
+    filter: brightness(1.05);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(24, 114, 68, 0.34);
 }
 
-.message {
-    padding: 10px;
-    margin-bottom: 15px;
-    border-radius: 5px;
+form button:active {
+    transform: translateY(0) scale(0.985);
 }
 
-.message.error {
-    background: #ffeaea;
-    color: #b00020;
-}
+/* Responsive Design */
+@media (max-width: 480px) {
 
-.message.success {
-    background: #e8f7ed;
-    color: #176637;
-}
+    body > h2 {
+        font-size: 24px;
+        padding: 30px 20px 10px;
+    }
 
-.footer-text {
-    margin-top: 20px;
-    font-size: 13px;
+    body > p {
+        font-size: 13px;
+        padding: 10px 20px 20px;
+    }
+
+    body > form {
+        padding: 10px 22px 30px;
+    }
 }
