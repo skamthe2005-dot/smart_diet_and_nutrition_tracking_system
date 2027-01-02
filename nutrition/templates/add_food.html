@@ -15,46 +15,90 @@
 <body>
 
     <nav class="navbar">
-        <div class="logo">NutriTrack</div>
-        <a href="{% url 'dashboard' %}" class="back-link">← Dashboard</a>
+        <div class="logo">🌿 NutriTrack</div>
+        <a href="{% url 'dashboard' %}" class="back-link">
+            ← Dashboard
+        </a>
     </nav>
 
     <main class="main-container">
 
+        <!-- AI FOOD SCANNER SECTION -->
+        <div class="ai-scanner-card">
+
+            <div class="ai-icon">🤖</div>
+
+            <div class="ai-content">
+                <h2>AI Food Scanner</h2>
+
+                <p>
+                    Upload a picture of your meal and let AI
+                    recognize the food automatically.
+                </p>
+
+                <a href="{% url 'ai_food_upload' %}" class="ai-btn">
+                    ✦ Scan Food with AI
+                </a>
+            </div>
+
+        </div>
+
+
+        <!-- MANUAL FOOD ENTRY -->
         <div class="food-card">
 
             <h2>Add Your Food 🍎</h2>
+
             <p class="description">
                 Track your meals and monitor your daily nutrition.
             </p>
 
             {% if error %}
-                <p role="alert">{{ error }}</p>
+                <div class="error-message">{{ error }}</div>
             {% endif %}
 
-            <form method="POST">
+            <form method="POST" id="addFoodForm">
                 {% csrf_token %}
 
                 <div class="form-group">
-                    <label for="food">Select Food</label>
+                    <label for="foodSearch">Select or Type Food</label>
 
-                    <select id="food" name="food" required>
-                        <option value="">Select Food</option>
+                    <div class="food-combobox" id="foodCombobox">
+                        <input
+                            type="text"
+                            id="foodSearch"
+                            name="food_name"
+                            class="food-search-input"
+                            placeholder="Type food name (e.g., Banana, Chapati) or click to browse..."
+                            autocomplete="off"
+                            required
+                        >
+                        <input type="hidden" id="foodId" name="food">
+                        <button type="button" class="combobox-toggle" id="comboboxToggle" aria-label="Show food list">▾</button>
 
-                        {% for item in food %}
-                            <option value="{{ item.id }}">
-                                {{ item.name }}
-                            </option>
-                        {% endfor %}
-                    </select>
+                        <ul class="food-dropdown" id="foodDropdown" role="listbox">
+                            {% for item in food %}
+                                <li
+                                    class="food-option"
+                                    data-id="{{ item.id }}"
+                                    data-name="{{ item.name }}"
+                                    role="option"
+                                >
+                                    <span class="food-option-name">{{ item.name }}</span>
+                                    <span class="food-option-cal">{{ item.calories_per_100g|floatformat:0 }} kcal/100g</span>
+                                </li>
+                            {% endfor %}
+                            <li class="food-no-match" id="foodNoMatch">No matching food found.</li>
+                        </ul>
+                    </div>
                 </div>
 
                 <div class="form-group">
-                    <label for="quantity">Enter Quantity</label>
+                    <label>Enter Quantity</label>
 
                     <input
                         type="number"
-                        id="quantity" name="quant"
+                        name="quant"
                         placeholder="Enter quantity"
                         min="0.1"
                         step="0.1"
@@ -63,9 +107,9 @@
                 </div>
 
                 <div class="form-group">
-                    <label for="quantity-unit">Select Quantity Type</label>
+                    <label>Select Quantity Type</label>
 
-                    <select id="quantity-unit" name="quant-type" required>
+                    <select name="quant-type" required>
                         <option value="">Select Unit</option>
                         <option value="grams">Grams</option>
                         <option value="piece">Piece</option>
@@ -82,6 +126,97 @@
 
     </main>
 
+    <script>
+        (function () {
+            var box = document.getElementById('foodCombobox');
+            var input = document.getElementById('foodSearch');
+            var hiddenId = document.getElementById('foodId');
+            var toggle = document.getElementById('comboboxToggle');
+            var dropdown = document.getElementById('foodDropdown');
+            var noMatch = document.getElementById('foodNoMatch');
+            var options = Array.prototype.slice.call(dropdown.querySelectorAll('.food-option'));
+
+            function openList() {
+                dropdown.classList.add('open');
+            }
+
+            function closeList() {
+                dropdown.classList.remove('open');
+            }
+
+            function filterOptions(query) {
+                var q = (query || '').trim().toLowerCase();
+                var visible = 0;
+                options.forEach(function (opt) {
+                    var name = opt.getAttribute('data-name').toLowerCase();
+                    var match = !q || name.indexOf(q) !== -1;
+                    opt.style.display = match ? 'flex' : 'none';
+                    if (match) visible += 1;
+                });
+                noMatch.style.display = visible === 0 ? 'block' : 'none';
+            }
+
+            function syncExactMatch() {
+                var typed = input.value.trim().toLowerCase();
+                var found = options.find(function (opt) {
+                    return opt.getAttribute('data-name').toLowerCase() === typed;
+                });
+                hiddenId.value = found ? found.getAttribute('data-id') : '';
+            }
+
+            input.addEventListener('focus', function () {
+                filterOptions(input.value);
+                openList();
+            });
+
+            input.addEventListener('input', function () {
+                hiddenId.value = '';
+                filterOptions(input.value);
+                openList();
+                syncExactMatch();
+            });
+
+            toggle.addEventListener('click', function () {
+                if (dropdown.classList.contains('open')) {
+                    closeList();
+                } else {
+                    filterOptions('');
+                    openList();
+                    input.focus();
+                }
+            });
+
+            options.forEach(function (opt) {
+                opt.addEventListener('mousedown', function (e) {
+                    e.preventDefault();
+                    input.value = opt.getAttribute('data-name');
+                    hiddenId.value = opt.getAttribute('data-id');
+                    closeList();
+                });
+            });
+
+            document.addEventListener('click', function (e) {
+                if (!box.contains(e.target)) {
+                    syncExactMatch();
+                    closeList();
+                }
+            });
+
+            document.getElementById('addFoodForm').addEventListener('submit', function (e) {
+                if (!hiddenId.value) {
+                    syncExactMatch();
+                }
+                if (!hiddenId.value) {
+                    e.preventDefault();
+                    filterOptions(input.value);
+                    openList();
+                    input.focus();
+                }
+            });
+        })();
+    </script>
+
 </body>
 </html>
+
 

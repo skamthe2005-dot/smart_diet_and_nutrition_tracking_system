@@ -538,7 +538,10 @@ def send_otp(request):
             return redirect("signup")
 
         # Check resend cooldown
-        existing_otp = EmailOTP.objects.filter(email=email).first()
+        existing_otp = EmailOTP.objects.filter(
+            email=email,
+            purpose=EmailOTP.PURPOSE_SIGNUP,
+        ).first()
 
         if existing_otp:
             elapsed = timezone.now() - existing_otp.created_at
@@ -559,6 +562,7 @@ def send_otp(request):
         # Save OTP in database
         EmailOTP.objects.update_or_create(
             email=email,
+            purpose=EmailOTP.PURPOSE_SIGNUP,
             defaults={
                 "otp_hash": otp_hash,
                 "created_at": timezone.now(),
@@ -621,6 +625,8 @@ def verify_otp(request):
     email = request.session.get("verify_email")
 
     if not email:
+        if request.user.is_authenticated:
+            return redirect("after_login")
         messages.error(request, "Please request OTP first.")
         return redirect("signup")
 
@@ -628,8 +634,13 @@ def verify_otp(request):
         entered_otp = request.POST.get("otp", "").strip()
 
         try:
-            otp_obj = EmailOTP.objects.get(email=email)
+            otp_obj = EmailOTP.objects.get(
+                email=email,
+                purpose=EmailOTP.PURPOSE_SIGNUP,
+            )
         except EmailOTP.DoesNotExist:
+            if User.objects.filter(email__iexact=email).exists():
+                return redirect("complete_profile")
             messages.error(request, "Please request a new OTP.")
             return redirect("signup")
 
@@ -646,21 +657,26 @@ def verify_otp(request):
             return redirect("signup")
 
         if check_password(entered_otp, otp_obj.otp_hash):
+            from django.db import transaction
 
-            # Check if email is already registered
-            if User.objects.filter(email__iexact=email).exists():
-                otp_obj.delete()
-                request.session.pop("verify_email", None)
-                messages.error(request, "This email is already registered. Please login.")
-                return redirect("login")
+            with transaction.atomic():
+                # Check if email is already registered
+                if User.objects.filter(email__iexact=email).exists():
+                    otp_obj.delete()
+                    request.session.pop("verify_email", None)
+                    messages.error(request, "This email is already registered. Please login.")
+                    return redirect("login")
 
-            # Create user with an unusable password initially
-            user = User.objects.create_user(
-                username=_username_for_email(email),
-                email=email,
-            )
+                deleted_count, _ = EmailOTP.objects.filter(pk=otp_obj.pk).delete()
+                if deleted_count == 0:
+                    return redirect("complete_profile")
 
-            otp_obj.delete()
+                # Create user with an unusable password initially
+                user = User.objects.create_user(
+                    username=_username_for_email(email),
+                    email=email,
+                )
+
             request.session.pop("verify_email", None)
 
             # Log in the newly verified user
@@ -680,7 +696,13 @@ def verify_otp(request):
         else:
             otp_obj.attempts += 1
             otp_obj.save(update_fields=["attempts"])
-            messages.error(request, "Invalid OTP. Please try again.")
+            remaining = 5 - otp_obj.attempts
+            if remaining <= 0:
+                otp_obj.delete()
+                request.session.pop("verify_email", None)
+                messages.error(request, "Too many incorrect attempts. Please request a new OTP.")
+                return redirect("signup")
+            messages.error(request, f"Invalid OTP. {remaining} attempts remaining.")
 
     return render(request, "verify_otp.html", {"email": email})
 

@@ -1,107 +1,41 @@
-
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
-
 * {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
+    font-family: 'Segoe UI', sans-serif;
 }
 
 body {
     min-height: 100vh;
-    font-family: 'Inter', sans-serif;
-    background: #f4f8f5;
-
     display: flex;
-    flex-direction: column;
     justify-content: center;
     align-items: center;
-
-    padding: 20px;
+    padding: 24px 16px;
+    background: linear-gradient(135deg, #e8f5ec, #f7faf8);
 }
 
-/* Heading */
-body > h2 {
-    width: 100%;
-    max-width: 440px;
-
+.otp-container {
+    width: 420px;
+    max-width: 100%;
     background: #ffffff;
-    color: #21834b;
-
-    font-size: 28px;
-    font-weight: 700;
-    text-align: center;
-
-    padding: 40px 30px 12px;
-
-    border-radius: 14px 14px 0 0;
+    padding: 40px 35px;
+    border-radius: 16px;
+    box-shadow: 0 10px 35px rgba(0, 0, 0, 0.08);
 }
 
-/* Description */
-body > p {
-    width: 100%;
-    max-width: 440px;
-
-    background: #ffffff;
-    color: #777777;
-
-    font-size: 14px;
-    text-align: center;
-
-    padding: 10px 30px 25px;
-}
-
-/* Form */
-body > form {
-    width: 100%;
-    max-width: 440px;
-
-    background: #ffffff;
-
+/* Logo (matches forgot_password, verify_reset_otp, reset_password) */
+.logo {
     display: flex;
-    flex-direction: column;
-    gap: 20px;
-
-    padding: 10px 35px 40px;
-
-    border-radius: 0 0 14px 14px;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    font-size: 25px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: #143d29;
+    margin-bottom: 28px;
 }
 
-/* OTP Input */
-form input {
-    width: 100%;
-    height: 55px;
-
-    border: 1px solid #d8e3da;
-    border-radius: 8px;
-
-    outline: none;
-
-    background: #ffffff;
-
-    font-size: 20px;
-    font-weight: 600;
-    letter-spacing: 8px;
-    text-align: center;
-
-    color: #234b32;
-
-    transition: 0.3s;
-}
-
-form input::placeholder {
-    font-size: 14px;
-    font-weight: 400;
-    letter-spacing: 2px;
-    color: #999999;
-}
-
-form input:focus {
-    border-color: #21834b;
-    box-shadow: 0 0 0 3px rgba(33, 131, 75, 0.12);
-}
-
-/* Logo Badge */
 .nt-logo-badge {
     width: 38px;
     height: 38px;
@@ -124,59 +58,176 @@ form input:focus {
     color: #218653;
 }
 
-.logo {
+.otp-icon {
+    width: 65px;
+    height: 65px;
+    margin: 0 auto 20px;
+    background: #e9f6ed;
+    border-radius: 50%;
     display: flex;
-    align-items: center;
     justify-content: center;
-    gap: 10px;
-    font-weight: 800;
-    color: #143d29;
+    align-items: center;
+    font-size: 30px;
 }
 
-/* Verify Button */
-form button {
+h2 {
+    text-align: center;
+    font-size: 23px;
+    color: #26352c;
+    margin-bottom: 10px;
+}
+
+.description {
+    text-align: center;
+    font-size: 13px;
+    line-height: 1.7;
+    color: #849087;
+    margin-bottom: 16px;
+}
+
+.email-pill {
+    text-align: center;
+    font-size: 13px;
+    font-weight: 600;
+    color: #187244;
+    background: #e9f6ed;
+    border: 1px solid #ccead6;
+    border-radius: 999px;
+    padding: 7px 14px;
+    margin: 0 auto 22px;
+    width: fit-content;
+    max-width: 100%;
+    word-break: break-word;
+}
+
+.messages {
+    margin-bottom: 18px;
+}
+
+.message {
+    padding: 11px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    margin-bottom: 8px;
+    background: #fff1ef;
+    color: #c0392b;
+    border: 1px solid #f7d0cc;
+    text-align: center;
+}
+
+.message.success {
+    background: #e9f6ed;
+    color: #218653;
+    border-color: #c3e6cf;
+}
+
+.form-group {
+    margin-bottom: 22px;
+}
+
+label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: #39483e;
+    margin-bottom: 10px;
+}
+
+.otp-input {
     width: 100%;
-    height: 50px;
+    padding: 15px;
+    padding-left: calc(15px + 10px);
+    border: 1px solid #dce5de;
+    border-radius: 9px;
+    outline: none;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 12px;
+    text-align: center;
+    color: #143d29;
+    background: #fafcfb;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
 
-    background: linear-gradient(135deg, #28a360 0%, #177142 100%);
-    color: #ffffff;
+.otp-input::placeholder {
+    color: #aab7af;
+    font-weight: 500;
+}
 
+.otp-input:focus {
+    background: #ffffff;
+    border-color: #218653;
+    box-shadow: 0 0 0 3px rgba(33, 134, 83, 0.12);
+}
+
+.field-error {
+    margin-top: 7px;
+    font-size: 12px;
+    color: #c0392b;
+    text-align: center;
+}
+
+button {
+    width: 100%;
+    padding: 14px;
     border: none;
     border-radius: 10px;
-
+    background: linear-gradient(135deg, #28a360 0%, #177142 100%);
+    color: #ffffff;
     font-size: 15px;
-    font-weight: 600;
+    font-weight: 700;
     letter-spacing: 0.01em;
-
     cursor: pointer;
     box-shadow: 0 5px 15px rgba(24, 114, 68, 0.25);
     transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
 }
 
-form button:hover {
-    filter: brightness(1.05);
+button:hover:not(:disabled) {
+    filter: brightness(1.04);
     transform: translateY(-2px);
     box-shadow: 0 8px 20px rgba(24, 114, 68, 0.34);
 }
 
-form button:active {
+button:active:not(:disabled) {
     transform: translateY(0) scale(0.985);
 }
 
-/* Responsive Design */
+button:disabled {
+    opacity: 0.72;
+    cursor: not-allowed;
+}
+
+.resend {
+    text-align: center;
+    margin-top: 22px;
+    font-size: 13px;
+    color: #849087;
+}
+
+.resend a {
+    color: #218653;
+    font-weight: 700;
+    text-decoration: none;
+    margin-left: 4px;
+}
+
+.resend a:hover {
+    text-decoration: underline;
+}
+
 @media (max-width: 480px) {
-
-    body > h2 {
-        font-size: 24px;
-        padding: 30px 20px 10px;
+    .otp-container {
+        padding: 32px 22px;
     }
 
-    body > p {
-        font-size: 13px;
-        padding: 10px 20px 20px;
+    h2 {
+        font-size: 21px;
     }
 
-    body > form {
-        padding: 10px 22px 30px;
+    .otp-input {
+        font-size: 20px;
+        letter-spacing: 9px;
+        padding: 13px;
+        padding-left: calc(13px + 7px);
     }
 }
