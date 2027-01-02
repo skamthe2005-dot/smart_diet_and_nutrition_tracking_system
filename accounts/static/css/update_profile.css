@@ -117,44 +117,35 @@
 }
 
 .save-btn {
-    background: linear-gradient(135deg, #28a360 0%, #177142 100%);
+    background: #16834c;
     color: white;
     border: none;
-    padding: 13px 26px;
-    border-radius: 10px;
+    padding: 13px 25px;
+    border-radius: 9px;
     font-size: 14px;
     font-weight: 600;
     cursor: pointer;
-    box-shadow: 0 5px 15px rgba(24, 114, 68, 0.25);
-    transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    transition: 0.3s;
 }
 
 .save-btn:hover {
-    filter: brightness(1.05);
+    background: #10683b;
     transform: translateY(-2px);
-    box-shadow: 0 8px 20px rgba(24, 114, 68, 0.34);
-}
-
-.save-btn:active {
-    transform: translateY(0) scale(0.985);
 }
 
 .cancel-btn {
     background: #edf5ef;
     color: #16834c;
-    border: 1px solid #cfe6d6;
-    padding: 12px 26px;
-    border-radius: 10px;
+    padding: 13px 25px;
+    border-radius: 9px;
     text-decoration: none;
     font-size: 14px;
     font-weight: 600;
-    transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+    transition: 0.3s;
 }
 
 .cancel-btn:hover {
-    background: #dcf0e3;
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(24, 114, 68, 0.12);
+    background: #dceee2;
 }
 
 /* Responsive Design */

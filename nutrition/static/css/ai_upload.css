@@ -25,37 +25,10 @@ body {
 }
 
 .logo {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    color: #143d29;
-    font-size: 24px;
-    font-weight: 800;
-    letter-spacing: -0.02em;
+    color: #218c55;
+    font-size: 23px;
+    font-weight: bold;
     margin-bottom: 35px;
-}
-
-.nt-logo-badge {
-    width: 38px;
-    height: 38px;
-    border-radius: 11px;
-    background: linear-gradient(135deg, #28a360 0%, #177142 100%);
-    color: #ffffff;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    box-shadow: 0 5px 14px rgba(24, 114, 68, 0.28);
-}
-
-.nt-logo-badge svg {
-    width: 21px;
-    height: 21px;
-}
-
-.nt-logo-accent {
-    color: #218653;
 }
 
 .scanner-header h1 {
@@ -126,25 +99,18 @@ body {
     padding: 15px;
     margin-top: 22px;
     border: none;
-    border-radius: 10px;
-    background: linear-gradient(135deg, #28a360 0%, #177142 100%);
+    border-radius: 8px;
+    background: #218c55;
     color: white;
     font-size: 16px;
-    font-weight: 700;
-    letter-spacing: 0.01em;
+    font-weight: bold;
     cursor: pointer;
-    box-shadow: 0 5px 15px rgba(24, 114, 68, 0.25);
-    transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    transition: 0.3s;
 }
 
 .scan-btn:hover {
-    filter: brightness(1.05);
+    background: #176d40;
     transform: translateY(-2px);
-    box-shadow: 0 9px 22px rgba(24, 114, 68, 0.34);
-}
-
-.scan-btn:active {
-    transform: translateY(0) scale(0.985);
 }
 
 .error-message {
